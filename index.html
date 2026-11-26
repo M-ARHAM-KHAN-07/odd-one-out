@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07060f">
+  <title>Odd One Out</title>
+  <meta name="description" content="A daily 5-round run. Find the item that breaks the rule before the clock runs out.">
+  <meta property="og:title" content="Odd One Out">
+  <meta property="og:description" content="Four belong. One doesn't. Find it before the clock runs out. A new 5-round run every day.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%2307060f'/%3E%3Ccircle cx='34' cy='50' r='11' fill='%238b5cff'/%3E%3Ccircle cx='66' cy='50' r='11' fill='%238b5cff'/%3E%3Ccircle cx='50' cy='50' r='11' fill='%233de8ff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&family=Space+Grotesk:wght@500;700&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon.svg">
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <header class="top">
+    <div class="btns">
+      <button class="icon-btn" id="btn-help" aria-label="How to play">?</button>
+      <button class="icon-btn" id="btn-archive" aria-label="Archive of past runs">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      </button>
+    </div>
+    <div class="brand" id="brand" role="button" tabindex="0" title="Home" aria-label="Go to home screen">
+      <h1><b class="dots" aria-hidden="true"><i></i><i></i><i class="hot"></i></b>ODD<em>ONE</em>OUT</h1>
+      <p id="puzzle-no" class="sub"></p>
+    </div>
+    <div class="btns">
+      <button class="icon-btn" id="btn-sound" aria-label="Mute sounds">
+        <svg id="snd-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+        <svg id="snd-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-stats" aria-label="Statistics">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="game">
+    <!-- HUD -->
+    <section class="hud" id="hud" hidden>
+      <div class="hearts" id="hearts" aria-label="Lives"></div>
+      <div class="pips" id="pips" aria-label="Rounds"></div>
+      <div class="score"><span id="score">0</span><small>PTS</small><span class="best" id="hud-best"></span></div>
+    </section>
+
+    <!-- Home -->
+    <section id="home" class="home">
+      <img src="icon.svg" alt="" class="home-icon">
+      <h2 class="logo">ODD <em>ONE</em> OUT</h2>
+      <p class="tagline">Four belong. One doesn't. Find it fast.</p>
+
+      <div class="glass">
+        <button class="btn primary big" id="home-play"><span id="home-play-label">Play today's run</span> <kbd>Enter</kbd></button>
+        <p class="home-sub" id="home-sub"></p>
+        <button class="btn glass-btn" id="home-endless">∞ Endless mode</button>
+        <div class="ghost-row">
+          <button class="ghost" id="home-archive"><span>📅</span>Archive</button>
+          <button class="ghost" id="home-stats"><span>📊</span>Stats</button>
+          <button class="ghost" id="home-help"><span>❔</span>How to play</button>
+        </div>
+      </div>
+      <p class="home-stats" id="home-stats-line"></p>
+    </section>
+
+    <!-- Round -->
+    <section id="round" hidden>
+      <div class="round-head">
+        <span class="chip" id="tier"></span>
+        <span class="timer-text" id="timer-text">25.0</span>
+      </div>
+      <div class="timer" id="timer"><i id="timer-bar"></i></div>
+      <p id="prompt" class="prompt">Which one doesn't belong?</p>
+      <div id="grid" class="grid" role="group" aria-label="Choose the odd one out"></div>
+      <p id="hint-text" class="hint-text" hidden></p>
+      <div id="assist" class="assist">
+        <button type="button" id="btn-hint" class="assist-btn">💡 Hint <small>-50 pts</small></button>
+        <button type="button" id="btn-reveal" class="assist-btn">👀 Reveal answer <small>0 pts, no heart lost</small></button>
+      </div>
+
+      <div id="resolved" class="card resolved" hidden>
+        <h2 id="res-title"></h2>
+        <p id="res-sub" class="res-sub"></p>
+
+        <form id="bonus-form" class="bonus" hidden autocomplete="off">
+          <label for="bonus-input">Name the rule <span class="gold">+150</span> <small>(one try, no clock)</small></label>
+          <div class="row">
+            <input id="bonus-input" type="text" maxlength="80" placeholder="What links the other four?">
+            <button type="submit" class="btn primary">Guess</button>
+          </div>
+          <p id="bonus-msg" class="msg" role="status"></p>
+          <button type="button" id="bonus-skip" class="btn reveal-rule">👀 Reveal rule <small>no bonus</small></button>
+        </form>
+
+        <p id="res-rule" class="res-rule" hidden></p>
+        <button class="btn primary big" id="btn-next">Next round <kbd>Enter</kbd></button>
+      </div>
+    </section>
+
+    <!-- Done -->
+    <section id="done" class="card done" hidden>
+      <p class="eyebrow" id="done-eyebrow">Run complete</p>
+      <div class="big-score"><span id="done-score">0</span><small>PTS</small></div>
+      <p id="done-rank" class="rank"></p>
+      <p id="done-best" class="best-line"></p>
+      <ul id="done-rows" class="rows"></ul>
+      <pre id="share-preview" class="share-preview"></pre>
+      <div class="row">
+        <button id="btn-share" class="btn primary">Share result</button>
+        <button id="btn-practice" class="btn">Endless mode</button>
+      </div>
+      <button id="btn-home" class="link-btn">🏠 Home</button>
+      <p class="next" id="next-wrap">Next daily run in <b id="countdown">--:--:--</b></p>
+    </section>
+  </main>
+
+  <dialog id="dlg-help">
+    <form method="dialog">
+      <h2>How to play</h2>
+      <ol>
+        <li>Each round shows <b>5 items</b>. Four share a hidden rule, one doesn't.</li>
+        <li>Tap the odd one before the <b>clock</b> runs out. Keys <kbd>1</kbd>-<kbd>5</kbd> work too.</li>
+        <li>A wrong tap or a timeout costs a <b>heart</b>. Lose all 3 and the run ends.</li>
+        <li>Faster spots, first-try spots and naming the rule all score more.</li>
+        <li>Rounds go <b>Warm-up, Easy-ish, Tricky, Devious, Brutal</b>.</li>
+      </ol>
+      <p class="muted">A new daily run unlocks at midnight. Missed a day? Replay it from the archive (calendar icon). Reloading mid-round doesn't pause the clock.</p>
+      <button class="btn primary">Got it</button>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-stats">
+    <form method="dialog">
+      <h2>Your stats</h2>
+      <div class="stats">
+        <div><b id="st-played">0</b><span>Runs</span></div>
+        <div><b id="st-best">0</b><span>Best</span></div>
+        <div><b id="st-avg">0</b><span>Average</span></div>
+        <div><b id="st-streak">0</b><span>Day streak</span></div>
+      </div>
+      <div class="stats">
+        <div><b id="st-today">-</b><span>Today</span></div>
+        <div><b id="st-max">0</b><span>Best streak</span></div>
+        <div><b id="st-ebest">0</b><span>Endless best</span></div>
+        <div><b id="st-eround">0</b><span>Endless rounds</span></div>
+      </div>
+      <h3 class="sub-h">Recent daily runs</h3>
+      <ul id="st-recent" class="recent"></ul>
+      <p class="muted center small">Saved in this browser, so scores survive reloads. Clearing site data or a private window resets them. <b id="st-pool">0</b> puzzles in the vault.</p>
+      <button class="btn primary">Close</button>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-archive">
+    <form method="dialog">
+      <h2>Archive</h2>
+      <p class="muted">Replay any past daily run. Archive runs don't change your streak.</p>
+      <p id="archive-empty" class="muted center">No past runs yet. Come back tomorrow!</p>
+      <ul id="archive-list" class="archive"></ul>
+      <button class="btn primary">Close</button>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="puzzles.js"></script>
+  <script src="puzzles-more.js"></script>
+  <script src="puzzles-hard.js"></script>
+  <script src="puzzles-extra.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

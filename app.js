@@ -13,6 +13,30 @@
   const HEART = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
   const COLORS = ["#8b5cff", "#3de8ff", "#ff4fa3", "#ffcf4a", "#3dffa2"];
 
+  // ---------- icons (line icons, drawn with currentColor) ----------
+  const ICONS = {
+    infinity: '<path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    chart: '<path d="M5 20V10M12 20V4M19 20v-7"/>',
+    help: '<circle cx="12" cy="12" r="9.5"/><path d="M9.2 9.2a2.9 2.9 0 0 1 5.6 1c0 1.9-2.8 2.6-2.8 2.6"/><path d="M12 17h.01"/>',
+    bulb: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5A5.6 5.6 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6M10 22h4"/>',
+    eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+    home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/>',
+    flame: '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5S12.5 5.5 12 3c-2.2 1.9-3.1 3.9-2 6 .5 1 1 1.6 1 3a2.5 2.5 0 0 1-5 0c-.6.7-1 1.8-1 3a7 7 0 0 0 7 7Z"/>',
+    trophy: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.7V17c0 .6-.5 1-1 1.2C7.9 18.8 7 20.2 7 22M14 14.7V17c0 .6.5 1 1 1.2 1.1.6 2 2 2 3.8"/><path d="M18 2H6v7a6 6 0 0 0 12 0Z"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>'
+  };
+  const iconSvg = (name) => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+  const iconEl = (name) => { const s = document.createElement("span"); s.className = "ico-wrap"; s.innerHTML = iconSvg(name); return s.firstChild; };
+  document.querySelectorAll("i[data-i]").forEach((el) => { el.outerHTML = iconSvg(el.dataset.i); });
+  // Small coloured squares for a run's results (the share text still uses the emoji squares).
+  const SQ = { "🟩": "perfect", "🟨": "won", "⬜": "revealed", "🟥": "lost", "⬛": "none" };
+  function squares(grid) {
+    const w = document.createElement("span"); w.className = "squares";
+    Array.from(grid).forEach((ch) => { if (SQ[ch]) { const s = document.createElement("i"); s.className = "sq " + SQ[ch]; w.appendChild(s); } });
+    return w;
+  }
+
   // ---------- helpers ----------
   const store = {
     get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
@@ -297,13 +321,18 @@
   function renderHome() {
     const s = store.get("ooo2-stats", emptyStats()), t = todayNumber(), d = todaysRun();
     $("#home-play-label").textContent = !d || d.phase === "intro" ? "Play today's run" : d.phase === "done" ? "See today's results" : "Continue today's run";
-    const parts = [];
+    const line = $("#home-stats-line"); line.innerHTML = "";
+    const stat = (icon, value, label) => {
+      const s = document.createElement("span"); s.className = "stat-pill"; s.title = label;
+      const b = document.createElement("b"); b.textContent = value;
+      const l = document.createElement("small"); l.textContent = label;
+      s.append(iconEl(icon), b, l); line.appendChild(s);
+    };
     const streak = s.last >= t - 1 ? s.streak : 0;
-    if (streak) parts.push(`🔥 ${streak} day${streak === 1 ? "" : "s"}`);
-    if (s.best) parts.push(`🏆 ${s.best.toLocaleString()}`);
+    if (streak) stat("flame", streak, streak === 1 ? "day streak" : "day streak");
+    if (s.best) stat("trophy", s.best.toLocaleString(), "best");
     const eb = store.get("ooo2-endless-best", 0);
-    if (eb) parts.push(`∞ ${eb.toLocaleString()}`);
-    $("#home-stats-line").textContent = parts.join("   ·   ");
+    if (eb) stat("infinity", eb.toLocaleString(), "endless");
     renderHomeSub();
   }
   function renderHomeSub() {
@@ -382,7 +411,7 @@
     $("#assist").hidden = resolved;
     $("#btn-hint").disabled = !!run.hint;
     $("#hint-text").hidden = !(run.hint && !resolved);
-    $("#hint-text").textContent = "💡 " + puzzle.hint;
+    const ht = $("#hint-text"); ht.textContent = ""; ht.append(iconEl("bulb"), puzzle.hint);
     $("#timer").classList.toggle("off", resolved); $("#timer-text").classList.toggle("off", resolved);
     $("#prompt").textContent = resolved ? "" : "Which one doesn't belong?";
     $("#resolved").hidden = !resolved;
@@ -391,8 +420,8 @@
 
   function renderResolved(res, won) {
     const revealed = res.status === "revealed";
-    $("#res-title").textContent = won ? (res.status === "perfect" ? "Spotted it! ⚡" : "Got it!")
-      : revealed ? "Revealed 👀" : res.reason === "time" ? "Time's up!" : run.hearts <= 0 ? "Out of hearts" : "Missed it";
+    $("#res-title").textContent = won ? (res.status === "perfect" ? "Spotted it" : "Got it")
+      : revealed ? "Answer revealed" : res.reason === "time" ? "Time's up" : run.hearts <= 0 ? "Out of hearts" : "Missed it";
     const parts = won ? [`Base +${res.base ?? 100 * tierOf(run.round)}`, `Speed +${res.timeB}`].concat(res.first ? ["First try +50"] : [], res.hintPen ? [`Hint -${res.hintPen}`] : [])
       : revealed ? ["No points this round", "No heart lost"] : ["No points this round"];
     if (run.bonus === "hit") parts.push(`Rule +${RULE_BONUS}`);
@@ -406,7 +435,7 @@
       const b1 = Object.assign(document.createElement("b"), { textContent: puzzle.odd });
       const b2 = Object.assign(document.createElement("b"), { textContent: puzzle.rule });
       rule.append("The odd one was ", b1, ". The rule: ", b2, ".");
-      if (run.bonus === "hit") rule.append(" You nailed the rule!");
+      if (run.bonus === "hit") rule.append(" You named the rule.");
       else if (run.bonus === "miss") rule.append(" Not quite what you guessed.");
     }
     $("#btn-next").firstChild.textContent = run.hearts <= 0 || lastRound() ? "See results " : "Next round ";
@@ -420,29 +449,32 @@
     $("#done-score").textContent = run.score.toLocaleString();
     $("#done-rank").textContent = endless() ? `Survived ${run.results.length} round${run.results.length === 1 ? "" : "s"}` : rankFor(run.score);
     const prev = run.prevBest || 0, newBest = run.score > prev && run.score > 0, db = $("#done-best");
-    db.textContent = newBest ? (prev > 0 ? `🏆 New personal best! (old: ${prev.toLocaleString()})` : "🏆 First score on the board!")
-      : `Personal best: ${prev.toLocaleString()}`;
+    db.textContent = "";
+    if (newBest) db.append(iconEl("trophy"), prev > 0 ? `New personal best (previous ${prev.toLocaleString()})` : "First score on the board");
+    else db.append(`Personal best ${prev.toLocaleString()}`);
     db.classList.toggle("new", newBest);
     const ul = $("#done-rows"); ul.innerHTML = "";
     const n = endless() ? run.results.length : ROUNDS;
     for (let i = 0; i < n; i++) {
       const r = run.results[i], li = document.createElement("li");
-      const ic = document.createElement("span"); ic.className = "ic";
+      const ic = document.createElement("i");
       const mid = document.createElement("span"), tt = document.createElement("span"); tt.className = "tt";
       tt.textContent = `Round ${i + 1} · ${TIERS[tierOf(i) - 1]}`;
       const pt = document.createElement("span"); pt.className = "pt";
       if (r) {
-        ic.textContent = statusIcon(r);
+        ic.className = "sq " + SQ[statusIcon(r)];
         const scored = r.status === "perfect" || r.status === "won";
-        mid.append(tt, r.rule + (r.ruleHit ? " 💡" : "")); pt.textContent = scored ? "+" + r.pts : "0";
+        mid.append(tt, r.rule);
+        if (r.ruleHit) { const t = document.createElement("span"); t.className = "tag"; t.append(iconEl("check"), "Rule"); mid.append(" ", t); }
+        pt.textContent = scored ? "+" + r.pts : "0";
         if (!scored) li.className = "x";
       } else {
-        ic.textContent = "⬛"; mid.append(tt, "Not reached"); pt.textContent = "-"; li.className = "x";
+        ic.className = "sq none"; mid.append(tt, "Not reached"); pt.textContent = "-"; li.className = "x";
       }
       li.append(ic, mid, pt); ul.appendChild(li);
     }
     const unlimited = run.mode === "unlimited";
-    $("#share-preview").hidden = unlimited;
+    $("#share-preview").hidden = true; // the rows above already show the result; Share copies the text
     $("#share-preview").textContent = shareText(false);
     $("#btn-share").hidden = unlimited;
     $("#btn-practice").textContent = unlimited ? "Play again" : "Endless mode";
@@ -475,8 +507,8 @@
     const top = Math.max(0, ...nums.map((n) => h[n].score));
     nums.forEach((n) => {
       const li = document.createElement("li"), l = document.createElement("span"), r = document.createElement("b");
-      l.textContent = `#${n} · ${dateOf(n)}  ${h[n].grid}`; r.textContent = h[n].score.toLocaleString();
-      if (h[n].score === top && top > 0) li.className = "top";
+      l.append(`#${n} · ${dateOf(n)}`, squares(h[n].grid)); r.textContent = h[n].score.toLocaleString();
+      if (h[n].score === top && top > 0) li.className = "is-best";
       li.append(l, r); ul.appendChild(li);
     });
     if (!nums.length) { const li = document.createElement("li"); li.textContent = "No runs yet. Finish today's run to start your record."; ul.appendChild(li); }
@@ -490,7 +522,7 @@
       b.type = "button"; b.className = "arch";
       const l = document.createElement("span"); l.textContent = `#${n} · ${dateOf(n)}`;
       const r = document.createElement("span"); r.className = h[n] ? "done-tag" : "play-tag";
-      r.textContent = h[n] ? `${h[n].grid}  ${h[n].score.toLocaleString()}` : "Play";
+      if (h[n]) r.append(squares(h[n].grid), h[n].score.toLocaleString()); else r.textContent = "Play";
       b.append(l, r);
       b.addEventListener("click", () => { $("#dlg-archive").close(); home = false; track("archive-start"); start(n, "archive"); });
       li.appendChild(b); ul.appendChild(li);
@@ -505,9 +537,8 @@
     return Array.from({ length: ROUNDS }, (_, i) => statusIcon(run.results[i])).join("");
   }
   function shareText(withLink = true) {
-    const hearts = Array.from({ length: HEARTS }, (_, i) => (i < run.hearts ? "❤️" : "🖤")).join("");
     const rules = run.results.filter((r) => r && r.ruleHit).length;
-    let t = `Odd One Out #${run.num}${run.mode === "archive" ? " (archive)" : ""}\n${gridText()}\n${hearts} · ${run.score.toLocaleString()} pts\n${rankFor(run.score)} · 💡 ${rules}/${ROUNDS} rules`;
+    let t = `Odd One Out #${run.num}${run.mode === "archive" ? " (archive)" : ""}\n${gridText()}\n${run.score.toLocaleString()} pts · ${run.hearts}/${HEARTS} hearts · ${rules}/${ROUNDS} rules\n${rankFor(run.score)}`;
     if (withLink && /^https?:/.test(location.href)) t += `\n${location.href.split("#")[0]}`;
     return t;
   }

@@ -58,13 +58,13 @@
       <p class="tagline">Four belong. One doesn't. Find it fast.</p>
 
       <div class="glass">
-        <button class="btn primary big" id="home-play"><span id="home-play-label">Play today's run</span> <kbd>Enter</kbd></button>
+        <button class="btn primary big" id="home-play"><span id="home-play-label">Play today's run</span></button>
         <p class="home-sub" id="home-sub"></p>
-        <button class="btn glass-btn" id="home-endless">∞ Endless mode</button>
+        <button class="btn glass-btn" id="home-endless"><i data-i="infinity"></i>Endless mode</button>
         <div class="ghost-row">
-          <button class="ghost" id="home-archive"><span>📅</span>Archive</button>
-          <button class="ghost" id="home-stats"><span>📊</span>Stats</button>
-          <button class="ghost" id="home-help"><span>❔</span>How to play</button>
+          <button class="ghost" id="home-archive"><i data-i="calendar"></i>Archive</button>
+          <button class="ghost" id="home-stats"><i data-i="chart"></i>Stats</button>
+          <button class="ghost" id="home-help"><i data-i="help"></i>How to play</button>
         </div>
       </div>
       <p class="home-stats" id="home-stats-line"></p>
@@ -81,8 +81,8 @@
       <div id="grid" class="grid" role="group" aria-label="Choose the odd one out"></div>
       <p id="hint-text" class="hint-text" hidden></p>
       <div id="assist" class="assist">
-        <button type="button" id="btn-hint" class="assist-btn">💡 Hint <small>-50 pts</small></button>
-        <button type="button" id="btn-reveal" class="assist-btn">👀 Reveal answer <small>0 pts, no heart lost</small></button>
+        <button type="button" id="btn-hint" class="assist-btn"><i data-i="bulb"></i>Hint <small>-50 pts</small></button>
+        <button type="button" id="btn-reveal" class="assist-btn"><i data-i="eye"></i>Reveal answer <small>0 pts, no heart lost</small></button>
       </div>
 
       <div id="resolved" class="card resolved" hidden>
@@ -96,7 +96,7 @@
             <button type="submit" class="btn primary">Guess</button>
           </div>
           <p id="bonus-msg" class="msg" role="status"></p>
-          <button type="button" id="bonus-skip" class="btn reveal-rule">👀 Reveal rule <small>no bonus</small></button>
+          <button type="button" id="bonus-skip" class="btn reveal-rule"><i data-i="eye"></i>Reveal rule <small>no bonus</small></button>
         </form>
 
         <p id="res-rule" class="res-rule" hidden></p>
@@ -116,7 +116,7 @@
         <button id="btn-share" class="btn primary">Share result</button>
         <button id="btn-practice" class="btn">Endless mode</button>
       </div>
-      <button id="btn-home" class="link-btn">🏠 Home</button>
+      <button id="btn-home" class="link-btn with-icon"><i data-i="home"></i>Home</button>
       <p class="next" id="next-wrap">Next daily run in <b id="countdown">--:--:--</b></p>
     </section>
   </main>

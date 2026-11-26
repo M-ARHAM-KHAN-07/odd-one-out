@@ -1,6 +1,6 @@
 // Offline support (only active when the site is served over http/https).
 // Serves from cache first, then refreshes the cache in the background.
-const CACHE = "ooo-v4";
+const CACHE = "ooo-v5";
 const FILES = ["./", "index.html", "style.css", "app.js", "puzzles.js", "puzzles-more.js", "puzzles-hard.js", "puzzles-extra.js", "icon.svg", "manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {

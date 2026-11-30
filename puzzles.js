@@ -1,36 +1,71 @@
-// Each puzzle: four items that follow a hidden rule (set), plus one that doesn't (odd).
-// keys: lowercase fragments; if the player's rule guess contains any of them, it counts.
-const PUZZLES = [
-  { set: ["Level", "Radar", "Civic", "Kayak"], odd: "Planet", rule: "Palindromes (read the same backwards)", keys: ["palindrom", "same backward", "same forward", "reads the same", "read the same", "backwards"], hint: "Look at how they're spelled." },
-  { set: ["Tomato", "Cucumber", "Pumpkin", "Avocado"], odd: "Carrot", rule: "Botanically fruits", keys: ["fruit"], hint: "Think like a botanist, not a chef." },
-  { set: ["Violin", "Guitar", "Harp", "Cello"], odd: "Trumpet", rule: "String instruments", keys: ["string"], hint: "How do they make sound?" },
-  { set: ["2", "3", "5", "7"], odd: "9", rule: "Prime numbers", keys: ["prime"], hint: "Only divisible by 1 and themselves." },
-  { set: ["1", "4", "9", "16"], odd: "20", rule: "Square numbers", keys: ["square", "perfect square", "n x n", "n*n"], hint: "Multiply a number by itself." },
-  { set: ["Button", "Ribbon", "Hammer", "Mirror"], odd: "Pencil", rule: "Contain a double letter", keys: ["double", "twin", "repeat", "consecutive", "same letter", "two of the same", "letter twice", "twice"], hint: "Look at the spelling again." },
-  { set: ["Dolphin", "Whale", "Bat", "Seal"], odd: "Shark", rule: "Mammals", keys: ["mammal", "warm blood", "warm-blood", "milk"], hint: "Not all of them live where you'd expect." },
-  { set: ["Paris", "Rome", "Madrid", "Berlin"], odd: "Sydney", rule: "National capitals", keys: ["capital"], hint: "Think about what role these cities play." },
-  { set: ["Orange", "Lime", "Salmon", "Peach"], odd: "Banana", rule: "Foods that are also colour names", keys: ["colour", "color", "shade", "hue"], hint: "Check a paint chart." },
-  { set: ["Piano", "Keyboard", "Lock", "Typewriter"], odd: "Spoon", rule: "Things with keys", keys: ["key"], hint: "You press or turn something." },
-  { set: ["Comb", "Saw", "Zipper", "Gear"], odd: "Mirror", rule: "Things with teeth", keys: ["teeth", "tooth"], hint: "Not in a mouth, though." },
-  { set: ["Nose", "Guitar", "Violin", "Glasses"], odd: "Spoon", rule: "Things with a bridge", keys: ["bridge"], hint: "Something connects two parts." },
-  { set: ["Knife", "Gnome", "Write", "Psalm"], odd: "Table", rule: "Words with a silent letter", keys: ["silent", "not pronounced", "unpronounced", "don't pronounce", "dont pronounce", "not said", "mute"], hint: "Say them out loud." },
-  { set: ["Rook", "Bishop", "Pawn", "Queen"], odd: "Jack", rule: "Chess pieces", keys: ["chess"], hint: "Think board games." },
-  { set: ["Mars", "Venus", "Saturn", "Neptune"], odd: "Sun", rule: "Planets", keys: ["planet"], hint: "Look up at the sky." },
-  { set: ["Typewriter", "Pepper", "Tower", "Quiet"], odd: "Banana", rule: "Typed using only the top row of a keyboard", keys: ["top row", "keyboard", "row", "qwerty"], hint: "Picture your fingers on the keys." },
-  { set: ["Often", "Stone", "Weight", "Canine"], odd: "Garden", rule: "Hide a number inside (ten, one, eight, nine)", keys: ["number", "digit", "hidden", "hide", "contain"], hint: "Spot the smaller word within." },
-  { set: ["Fly", "Place", "Work", "Truck"], odd: "Mirror", rule: "Words that follow \"fire\"", keys: ["fire"], hint: "Add a word to the front." },
-  { set: ["Flower", "Glasses", "Rise", "Burn"], odd: "Table", rule: "Words that follow \"sun\"", keys: ["sun"], hint: "Add a word to the front." },
-  { set: ["Butter", "Yogurt", "Cheese", "Cream"], odd: "Tofu", rule: "Made from milk (dairy)", keys: ["milk", "dairy", "cow"], hint: "Think about the fridge." },
-  { set: ["Egg", "Turtle", "Snail", "Walnut"], odd: "Spider", rule: "Things with shells", keys: ["shell"], hint: "A protective outer layer." },
-  { set: ["Dollar", "Euro", "Yen", "Peso"], odd: "Ounce", rule: "Currencies", keys: ["currenc", "money", "cash"], hint: "Things you spend." },
-  { set: ["Robin", "Crow", "Eagle", "Owl"], odd: "Bat", rule: "Birds", keys: ["bird"], hint: "Not everything that flies counts." },
-  { set: ["12", "24", "36", "48"], odd: "50", rule: "Multiples of 12", keys: ["12", "twelve", "multiple", "times table"], hint: "Count up in steps." },
-  { set: ["3", "6", "9", "12"], odd: "14", rule: "Multiples of 3", keys: ["3", "three", "multiple", "times table"], hint: "Count up in steps." },
-  { set: ["Sea", "Tea", "Why", "Bee"], odd: "Dog", rule: "Sound like letters (C, T, Y, B)", keys: ["letter", "alphabet", "sound"], hint: "Close your eyes and listen." },
-  { set: ["Drawer", "Reward", "Diaper", "Stressed"], odd: "Stone", rule: "Spell a different word when reversed", keys: ["revers", "backward", "backwards"], hint: "Try reading them from the end." },
-  { set: ["Banana", "Alaska", "Drama", "Mammal"], odd: "Pencil", rule: "Use only one type of vowel", keys: ["vowel", "only a", "just a", "letter a", "one vowel"], hint: "Check the vowels." },
-  { set: ["Egg", "Code", "Joke", "Knuckles"], odd: "Pillow", rule: "Things you can crack", keys: ["crack"], hint: "A verb that fits all four." },
-  { set: ["Clock", "Cliff", "Coin", "Dice"], odd: "Sock", rule: "Things with a face", keys: ["face", "faces"], hint: "Not a person, but still." },
-  { set: ["Bark", "Branch", "Root", "Leaf"], odd: "Wire", rule: "Parts of a tree", keys: ["tree", "plant"], hint: "Go for a walk in the woods." },
-  { set: ["Whisper", "Shout", "Mumble", "Yell"], odd: "Giggle", rule: "Ways of speaking", keys: ["speak", "talk", "say", "voice", "word"], hint: "Think about words, not laughter." }
-];
+// Puzzle vault. Tiers live in puzzles-1.js (warm-up) ... puzzles-5.js (brutal).
+//
+// Each puzzle:
+//   set   4+ items that follow the rule. Each round shows 4 of them, picked at random
+//         (the same 4 for everyone on a given day).
+//   odd   the item that breaks the rule, or a list of candidates (one is picked).
+//   rule  shown after the round. Keep it short, sentence case, no full stop.
+//   keys  lowercase fragments; a rule guess counts if any of them starts a word in it.
+//         The rule text itself must match one of its own keys.
+//   hint  one short nudge that doesn't give the answer away.
+//   why   (optional) { item: "short explanation" }, shown for the items on screen.
+//   names (optional) { emoji: "caption" } to override the caption for one puzzle.
+//   fam   (optional) family name. Two puzzles of one family never share a daily run.
+//         Defaults to the first two words of the rule ("hide a", "things with", ...).
+//
+// Fairness rules (checked by tests/check-puzzles.js where possible):
+//   - Every combination of 4 set items + 1 odd item must have exactly one sensible answer.
+//     Watch for a set item that is "the only animal / the only body part" when the other
+//     four form an obvious group. Use a fixed set of 4 when the items are mixed types.
+//   - Tiers 1-2 use the everyday meaning of words. Wordplay and letter tricks are tier 4-5.
+//   - Emoji must be Emoji 12.0 (2019) or older so they show on older phones and Windows 10.
+const PUZZLES = [];
+function addPuzzles(tier, list) { list.forEach((p) => PUZZLES.push(Object.assign({ d: tier }, p))); }
+
+// Caption under each emoji tile (also read out by screen readers).
+const EMOJI_NAMES = {
+  "🍎": "Apple", "🍌": "Banana", "🍇": "Grapes", "🍓": "Strawberry", "🍐": "Pear", "🍑": "Peach", "🍒": "Cherries",
+  "🍉": "Watermelon", "🍍": "Pineapple", "🍋": "Lemon", "🥥": "Coconut", "🌰": "Chestnut", "🥕": "Carrot",
+  "🥦": "Broccoli", "🥔": "Potato", "🍄": "Mushroom", "🥬": "Lettuce", "🌶️": "Chilli",
+  "🐄": "Cow", "🐖": "Pig", "🐑": "Sheep", "🐓": "Rooster", "🐔": "Chicken", "🐐": "Goat", "🐴": "Horse",
+  "🦁": "Lion", "🐯": "Tiger", "🦒": "Giraffe", "🐘": "Elephant", "🦓": "Zebra", "🐆": "Leopard", "🐈": "Cat",
+  "🐕": "Dog", "🐺": "Wolf", "🦊": "Fox", "🐻": "Bear", "🐹": "Hamster", "🐇": "Rabbit", "🐠": "Tropical fish",
+  "🦜": "Parrot", "🐊": "Crocodile", "🦈": "Shark", "🐟": "Fish", "🐙": "Octopus", "🦀": "Crab", "🐬": "Dolphin",
+  "🐳": "Whale", "🦑": "Squid", "🐪": "Camel", "🦇": "Bat", "🐝": "Bee", "🦆": "Duck", "🦅": "Eagle", "🦋": "Butterfly",
+  "🦉": "Owl", "🐧": "Penguin", "🐢": "Turtle", "🦔": "Hedgehog", "🐼": "Panda", "🦨": "Skunk", "🐸": "Frog",
+  "🐍": "Snake", "🐒": "Monkey", "🦝": "Raccoon", "🐿️": "Squirrel", "🐌": "Snail", "🐂": "Ox", "🦏": "Rhino",
+  "🐏": "Ram", "🦍": "Gorilla", "🐞": "Ladybird", "🦎": "Lizard", "🐦": "Bird", "🐉": "Dragon",
+  "👕": "T-shirt", "👖": "Jeans", "👗": "Dress", "🧥": "Coat", "🧦": "Socks", "👔": "Shirt and tie", "🧣": "Scarf",
+  "🎒": "Backpack", "👜": "Handbag", "💼": "Briefcase", "☂️": "Umbrella", "👟": "Trainer", "🧤": "Gloves",
+  "👀": "Eyes", "🥢": "Chopsticks", "🎩": "Top hat", "👑": "Crown", "🤴": "Prince", "🩳": "Shorts",
+  "☀️": "Sun", "🌧️": "Rain", "⛈️": "Thunderstorm", "🌨️": "Snow", "🌤️": "Sun and cloud", "🌪️": "Tornado",
+  "🌩️": "Lightning", "🏔️": "Mountain", "🌋": "Volcano", "🏝️": "Island", "🏜️": "Desert",
+  "✈️": "Plane", "🚁": "Helicopter", "🎈": "Balloon", "🚀": "Rocket", "🛸": "UFO", "🪂": "Parachute",
+  "🚂": "Train", "🚢": "Ship", "🚗": "Car", "🚲": "Bicycle", "🚌": "Bus", "🛵": "Scooter", "🚕": "Taxi",
+  "🚚": "Lorry", "🚜": "Tractor", "🏍️": "Motorbike", "⛵": "Sailing boat", "🚤": "Speedboat", "🛴": "Kick scooter",
+  "🛹": "Skateboard", "🛒": "Shopping trolley", "🛶": "Canoe", "🛷": "Sledge", "⛸️": "Ice skate",
+  "🍰": "Cake", "🍩": "Doughnut", "🍪": "Cookie", "🍦": "Ice cream", "🍫": "Chocolate", "🍭": "Lollipop",
+  "🧁": "Cupcake", "🍕": "Pizza", "🍔": "Burger", "🌭": "Hot dog", "🍟": "Fries", "🌮": "Taco", "🥗": "Salad",
+  "🍞": "Bread", "🥐": "Croissant", "🥖": "Baguette", "🥨": "Pretzel", "🥯": "Bagel", "🍚": "Rice",
+  "🧀": "Cheese", "🍳": "Fried egg", "🥚": "Egg", "☕": "Hot drink", "🍵": "Tea", "🍿": "Popcorn",
+  "🍾": "Champagne", "🧊": "Ice", "❄️": "Snowflake", "⛄": "Snowman", "🔥": "Fire",
+  "🎸": "Guitar", "🥁": "Drum", "🎹": "Piano", "🎻": "Violin", "🎺": "Trumpet", "🎷": "Saxophone",
+  "🎨": "Paint palette", "🎤": "Microphone", "📻": "Radio", "🎧": "Headphones",
+  "⚽": "Football", "🏀": "Basketball", "🎾": "Tennis ball", "🏐": "Volleyball", "🏈": "Rugby ball",
+  "⚾": "Baseball", "🏹": "Bow and arrow", "🥊": "Boxing glove", "🪀": "Yo-yo", "🪁": "Kite",
+  "🌹": "Rose", "🌷": "Tulip", "🌻": "Sunflower", "🌼": "Daisy", "🌸": "Blossom", "🌺": "Hibiscus",
+  "🌳": "Tree", "🌵": "Cactus", "🌲": "Pine tree", "🍀": "Clover", "🌴": "Palm tree",
+  "😀": "Grinning face", "😂": "Tears of joy", "😊": "Smiling face", "😁": "Beaming face", "😄": "Grinning eyes",
+  "😆": "Laughing face", "😃": "Big smile", "😡": "Furious face", "😢": "Crying face", "😠": "Angry face",
+  "😭": "Sobbing face", "😞": "Sad face",
+  "🔨": "Hammer", "🔧": "Spanner", "⛏️": "Pickaxe", "🪓": "Axe", "✂️": "Scissors",
+  "🧸": "Teddy bear", "🎮": "Game controller", "🎲": "Dice", "🖌️": "Paintbrush", "🥄": "Spoon",
+  "🌙": "Moon", "⭐": "Star", "🪐": "Ringed planet", "☄️": "Comet", "🌍": "Earth", "🌈": "Rainbow",
+  "☁️": "Cloud", "⛅": "Cloudy sky", "🌫️": "Fog",
+  "🎉": "Party popper", "🧱": "Brick", "🪑": "Chair", "📚": "Books",
+  "🏊": "Swimming", "🚣": "Rowing", "🤽": "Water polo", "🏄": "Surfing", "🤿": "Diving mask",
+  "🚴": "Cycling", "🏇": "Horse racing", "🏌️": "Golf", "⛹️": "Basketball player",
+  "⚖️": "Balance", "🗺️": "Map", "🕐": "Clock", "⏰": "Alarm clock", "⌚": "Watch", "🕰️": "Mantel clock",
+  "📅": "Calendar", "⏳": "Hourglass", "🧽": "Sponge", "🥅": "Goal net", "🧳": "Suitcase",
+  "🦷": "Tooth", "🌀": "Hurricane", "🎯": "Target", "🧭": "Compass", "💉": "Syringe", "📖": "Book"
+};

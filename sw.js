@@ -1,10 +1,11 @@
 // Offline support (only active when the site is served over http/https).
-// Serves from cache first, then refreshes the cache in the background.
-const CACHE = "ooo-v5";
-const FILES = ["./", "index.html", "style.css", "app.js", "puzzles.js", "puzzles-more.js", "puzzles-hard.js", "puzzles-extra.js", "icon.svg", "manifest.webmanifest"];
+// Network first, so every visit gets the latest files together; the cache is only used offline.
+// (Serving some files from cache and others fresh can mix two versions of the game.)
+const CACHE = "ooo-v6";
+const FILES = ["./", "index.html", "style.css", "puzzles.js", "puzzles-1.js", "puzzles-2.js", "puzzles-3.js", "puzzles-4.js", "puzzles-5.js", "engine.js", "app.js", "icon.svg", "manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: "reload" })))));
   self.skipWaiting();
 });
 
@@ -14,13 +15,9 @@ self.addEventListener("activate", (e) => {
 });
 
 self.addEventListener("fetch", (e) => {
-  if (e.request.method !== "GET") return;
-  e.respondWith(caches.open(CACHE).then(async (cache) => {
-    const hit = await cache.match(e.request);
-    const fresh = fetch(e.request).then((res) => {
-      if (res.ok || res.type === "opaque") cache.put(e.request, res.clone());
-      return res;
-    }).catch(() => hit);
-    return hit || fresh;
-  }));
+  if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
+  e.respondWith(fetch(e.request, { cache: "no-cache" }).then((res) => {
+    if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); }
+    return res;
+  }).catch(() => caches.match(e.request, { ignoreSearch: true }).then((hit) => hit || caches.match("index.html"))));
 });

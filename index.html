@@ -13,7 +13,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%2307060f'/%3E%3Ccircle cx='34' cy='50' r='11' fill='%238b5cff'/%3E%3Ccircle cx='66' cy='50' r='11' fill='%238b5cff'/%3E%3Ccircle cx='50' cy='50' r='11' fill='%233de8ff'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&family=Space+Grotesk:wght@500;700&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon.svg">
@@ -100,6 +100,7 @@
         </form>
 
         <p id="res-rule" class="res-rule" hidden></p>
+        <ul id="res-why" class="why" hidden></ul>
         <button class="btn primary big" id="btn-next">Next round <kbd>Enter</kbd></button>
       </div>
     </section>
@@ -108,8 +109,14 @@
     <section id="done" class="card done" hidden>
       <p class="eyebrow" id="done-eyebrow">Run complete</p>
       <div class="big-score"><span id="done-score">0</span><small>PTS</small></div>
-      <p id="done-rank" class="rank"></p>
+      <p id="done-rank" class="rank-chip"></p>
+      <p id="done-rank-next" class="rank-next"></p>
       <p id="done-best" class="best-line"></p>
+      <div id="done-badges" class="new-badges" hidden></div>
+      <div class="xp" id="done-xp">
+        <div class="xp-row"><span id="xp-level"></span><span id="xp-gain"></span></div>
+        <div class="xp-bar"><i id="xp-fill"></i></div>
+      </div>
       <ul id="done-rows" class="rows"></ul>
       <pre id="share-preview" class="share-preview"></pre>
       <div class="row">
@@ -129,7 +136,8 @@
         <li>Tap the odd one before the <b>clock</b> runs out. Keys <kbd>1</kbd>-<kbd>5</kbd> work too.</li>
         <li>A wrong tap or a timeout costs a <b>heart</b>. Lose all 3 and the run ends.</li>
         <li>Faster spots, first-try spots and naming the rule all score more.</li>
-        <li>Rounds go <b>Warm-up, Easy-ish, Tricky, Devious, Brutal</b>.</li>
+        <li>Rounds go <b>Warm-up, Easy-ish, Tricky, Devious, Brutal</b>. Harder rounds give you more time.</li>
+        <li>Good runs earn a <b>rank</b>, <b>badges</b> and <b>XP</b> toward your level.</li>
       </ol>
       <p class="muted">A new daily run unlocks at midnight. Missed a day? Replay it from the archive (calendar icon). Reloading mid-round doesn't pause the clock.</p>
       <button class="btn primary">Got it</button>
@@ -139,6 +147,10 @@
   <dialog id="dlg-stats">
     <form method="dialog">
       <h2>Your stats</h2>
+      <div class="xp level-card">
+        <div class="xp-row"><span id="st-level"></span><span id="st-xp"></span></div>
+        <div class="xp-bar"><i id="st-xp-fill"></i></div>
+      </div>
       <div class="stats">
         <div><b id="st-played">0</b><span>Runs</span></div>
         <div><b id="st-best">0</b><span>Best</span></div>
@@ -151,6 +163,8 @@
         <div><b id="st-ebest">0</b><span>Endless best</span></div>
         <div><b id="st-eround">0</b><span>Endless rounds</span></div>
       </div>
+      <h3 class="sub-h">Badges <span id="st-badge-count"></span></h3>
+      <ul id="st-badges" class="badges"></ul>
       <h3 class="sub-h">Recent daily runs</h3>
       <ul id="st-recent" class="recent"></ul>
       <p class="muted center small">Saved in this browser, so scores survive reloads. Clearing site data or a private window resets them. <b id="st-pool">0</b> puzzles in the vault.</p>
@@ -171,9 +185,12 @@
   <div id="toast" class="toast" role="status"></div>
 
   <script src="puzzles.js"></script>
-  <script src="puzzles-more.js"></script>
-  <script src="puzzles-hard.js"></script>
-  <script src="puzzles-extra.js"></script>
+  <script src="puzzles-1.js"></script>
+  <script src="puzzles-2.js"></script>
+  <script src="puzzles-3.js"></script>
+  <script src="puzzles-4.js"></script>
+  <script src="puzzles-5.js"></script>
+  <script src="engine.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

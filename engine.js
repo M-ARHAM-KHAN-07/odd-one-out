@@ -41,7 +41,18 @@ const ENGINE = (() => {
       return lone != null && lone !== o;
     });
   }
-  const fair = (p, members, odd) => p.kind !== "number" || !misleads(members, odd);
+  // Same idea for animals: obvious traits (lives in water, flies, scales...) must not single out
+  // an animal that isn't the odd one. Only used when every item on the board has traits.
+  function traitMisleads(members, odd, traits) {
+    const all = members.concat(odd);
+    return [..."wfsueli"].some((k) => {
+      const yes = all.filter((t) => traits[t].includes(k));
+      const lone = yes.length === 1 ? yes[0] : yes.length === all.length - 1 ? all.find((t) => !traits[t].includes(k)) : null;
+      return lone != null && lone !== odd;
+    });
+  }
+  const fair = (p, members, odd) =>
+    p.kind === "number" ? !misleads(members, odd) : p.traits ? !traitMisleads(members, odd, p.traits) : true;
 
   // Pick 4 members + 1 odd item and shuffle them. Same seed = same round for everyone.
   function makeRound(p, seed) {
@@ -81,7 +92,7 @@ const ENGINE = (() => {
   }
 
   // pool[segment][tier] -> puzzles. Each segment has its own daily schedule.
-  function setup(puzzles, segments) {
+  function setup(puzzles, segments, traits = {}) {
     const byId = new Map(), pool = {};
     segments.forEach((s) => { pool[s] = { 1: [], 2: [], 3: [], 4: [], 5: [] }; });
     puzzles.forEach((p) => {
@@ -89,6 +100,7 @@ const ENGINE = (() => {
       p.odds = [].concat(p.odd);
       const all = p.set.concat(p.odds);
       p.kind = all.every(isNumber) ? "number" : all.some(isEmoji) ? "emoji" : "word";
+      if (p.kind === "emoji" && all.every((t) => t in traits)) p.traits = traits;
       p.fam = p.fam || p.rule.toLowerCase().replace(/[^a-z ]/g, " ").split(/\s+/).filter(Boolean).slice(0, 2).join(" ");
       byId.set(p.id, p);
       if (pool[p.seg] && pool[p.seg][p.d]) pool[p.seg][p.d].push(p);

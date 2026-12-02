@@ -44,7 +44,7 @@ addPuzzles("pictures", 2, [
     rule: "Hot things", keys: ["hot","heat","warm","burn","fire","spicy"], hint: "Careful, don't touch!" },
   { set: ["🍞","🥐","🥖","🥨","🥯"], odd: ["🍚","🥔","🧀","🍳"],
     rule: "Baked goods", keys: ["bake","bread","bakery","oven","dough","flour"], hint: "From the bakery." },
-  { set: ["🐼","🦓","🐧","🦨"], odd: ["🐯","🦊","🦁","🐸"],
+  { set: ["🐼","🦓","🦨","🐄"], odd: ["🐯","🦊","🦁","🐸"],
     rule: "Black and white animals", keys: ["black","white","monochrome","colour","color"], hint: "Look at the colours." },
   { set: ["🎈","🍿","🎉","🧨"], odd: ["🧱","🪑","📚","🧸"],
     rule: "Things that pop", keys: ["pop","burst","bang"], hint: "Listen for the sound." },
@@ -66,8 +66,6 @@ addPuzzles("pictures", 3, [
     rule: "Grow on trees", keys: ["tree"], hint: "Where do they grow?" },
   { set: ["🦉","🦇","🦝","🦔"], odd: ["🐓","🐿️","🦋","🐝"],
     rule: "Nocturnal animals", keys: ["night","nocturnal","dark"], hint: "When are they awake?" },
-  { set: ["🐻","🦔","🦇","🐌"], odd: ["🐘","🐕","🐴","🦒"],
-    rule: "Animals that hibernate", keys: ["hibernat","winter","sleep"], hint: "What do they do in winter?" },
   { set: ["🐂","🦏","🐐","🐏"], odd: ["🐴","🐘","🐕"],
     rule: "Animals with horns", keys: ["horn"], hint: "Look at their heads." },
   { set: ["🐍","🦎","🐊","🐢"], odd: ["🐸","🐟","🦈"],
@@ -84,8 +82,6 @@ addPuzzles("pictures", 3, [
 
 // ---- tier 4: Devious ----
 addPuzzles("pictures", 4, [
-  { set: ["🐙","🦑","🐌","🐝"], odd: ["🐟","🐦"],
-    rule: "Animals with no backbone", keys: ["invertebrate","no bone","boneless","spine","backbone","no skeleton","spineless"], hint: "Squishy... mostly." },
   { set: ["☄️","✈️","🪁","🐒"], odd: ["🦍","🐸"],
     rule: "Things with a tail", keys: ["tail"], hint: "Look at the back end." }
 ]);

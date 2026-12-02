@@ -7,9 +7,9 @@ const ctx = vm.createContext({});
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const scripts = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map((m) => m[1]).filter((s) => s !== "app.js");
 for (const f of scripts) vm.runInContext(fs.readFileSync(path.join(root, f), "utf8"), ctx, { filename: f });
-const { PUZZLES, EMOJI_NAMES, ENGINE, SEGMENTS } = vm.runInContext("({ PUZZLES, EMOJI_NAMES, ENGINE, SEGMENTS })", ctx);
+const { PUZZLES, EMOJI_NAMES, ENGINE, SEGMENTS, EMOJI_TRAITS } = vm.runInContext("({ PUZZLES, EMOJI_NAMES, ENGINE, SEGMENTS, EMOJI_TRAITS })", ctx);
 const SEGS = SEGMENTS.map((s) => s.id);
-const { byId, pool, dailyIds } = ENGINE.setup(PUZZLES, SEGS);
+const { byId, pool, dailyIds } = ENGINE.setup(PUZZLES, SEGS, EMOJI_TRAITS);
 
 const errors = [], warnings = [];
 const err = (p, msg) => errors.push(`${p ? `[${p.seg} T${p.d}] ${p.rule}: ` : ""}${msg}`);
@@ -66,7 +66,7 @@ for (const p of PUZZLES) {
   if (p.why) for (const k of Object.keys(p.why)) if (!p.set.includes(k)) err(p, `why has "${k}" which isn't in the set`);
   if (p.why && p.set.some((s) => !p.why[s])) err(p, "why is missing some set items");
   // Number puzzles: every odd item must have at least one fair set of 4, and most combos should be fair.
-  if (p.kind === "number") {
+  if (p.kind === "number" || p.traits) {
     let all = 0, ok = 0;
     for (const odd of p.odds) {
       let okHere = 0;
@@ -110,7 +110,7 @@ for (const seg of SEGS) {
 }
 if (famClash) warn(null, `${famClash} daily runs repeat a puzzle family`);
 // Same seed, same schedule (everyone gets the same puzzles on the same day).
-const again = ENGINE.setup(PUZZLES.map((p) => Object.assign({}, p)), SEGS);
+const again = ENGINE.setup(PUZZLES.map((p) => Object.assign({}, p)), SEGS, EMOJI_TRAITS);
 for (const seg of SEGS) for (let d = 1; d <= 60; d++) if (again.dailyIds(seg, d).join() !== dailyIds(seg, d).join()) { err(null, `${seg} schedule for day ${d} isn't deterministic`); break; }
 
 // ---- report ----

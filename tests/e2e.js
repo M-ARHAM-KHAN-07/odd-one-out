@@ -21,7 +21,8 @@ async function load() {
     `addEventListener("error",(e)=>parent.__err(String(e.message)));addEventListener("unhandledrejection",(e)=>parent.__err("rejection: "+e.reason));</script>`;
   if (frame) frame.remove();
   frame = document.createElement("iframe");
-  frame.style.width = "390px"; frame.style.height = "844px"; // an iPhone-size screen
+  if (shot === "desk") { frame.style.width = "1600px"; frame.style.height = "900px"; } // a laptop browser window
+  else { frame.style.width = "390px"; frame.style.height = "844px"; } // an iPhone-size screen
   document.body.appendChild(frame);
   await new Promise((res) => { frame.onload = res; frame.srcdoc = load.html.replace("<head>", "<head>" + pre); });
   W = frame.contentWindow; D = W.document; T = W.__OOO_TEST__;
@@ -319,6 +320,7 @@ const SHOTS = {
   async done() { await reset(); await click(card("pictures")); await playPerfect("shot"); await sleep(2500); },
   async archive() { await reset(); await click(card("words")); await revealAll(); await click($("#btn-home")); await click($("#home-archive"), 500); },
   async prostats() { await reset(); T.setSupporter(true); await click(card("words")); await playPerfect("shot"); await click($("#btn-home")); await click(card("science")); await revealAll(); await click($("#btn-home")); await click($("#home-stats")); await click(D.querySelectorAll("#st-themes .theme")[2], 500); D.querySelector("#dlg-stats").scrollTop = 330; },
+  async desk() { await reset(); await click(card("pictures")); freeze(); await click(oddTile(), 1200); },
   async supporter() { await reset(); await click($("#home-supporter"), 500); },
   async stats() { await reset(); await click(card("words")); await playPerfect("shot"); await click($("#btn-home")); await click($("#home-stats"), 500); }
 };

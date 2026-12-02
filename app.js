@@ -268,11 +268,11 @@
   const buzz = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch {} };
 
   // ---------- puzzles ----------
-  const GAME = ENGINE.setup(PUZZLES, SEG_IDS);
+  const GAME = ENGINE.setup(PUZZLES, SEG_IDS, EMOJI_TRAITS);
 
   // ---------- state ----------
   // mode: "daily" (counts for stats, saved), "archive" (a past daily run), "unlimited" (endless, random)
-  let run, puzzle, items, odd, tileEls = [], builtFor = "", shown = 0, justLost = false, justGained = false, lastTickSec = 0;
+  let run, puzzle, items, odd, tileEls = [], builtFor = "", scrolledFor = "", shown = 0, justLost = false, justGained = false, lastTickSec = 0;
 
   const newRun = (num, mode, seg) => ({
     v: RUN_VERSION, num, mode, seg, round: 0, hearts: HEARTS, score: 0, results: [], rounds: [],
@@ -727,6 +727,11 @@
     $("#prompt").textContent = resolved ? "" : "Which one doesn't belong?";
     $("#resolved").hidden = !resolved;
     if (resolved) renderResolved(res, gotIt);
+    // When a round ends, bring the result card into view (once per round) so nobody has to scroll for it.
+    if (resolved && scrolledFor !== builtFor) {
+      scrolledFor = builtFor;
+      requestAnimationFrame(() => { const r = $("#resolved").getBoundingClientRect(); if (r.bottom > innerHeight) $("#resolved").scrollIntoView({ behavior: "smooth", block: "nearest" }); });
+    }
   }
 
   function renderResolved(res, gotIt) {

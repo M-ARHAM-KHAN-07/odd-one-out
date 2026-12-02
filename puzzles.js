@@ -35,6 +35,19 @@ const SEGMENTS = [
 const PUZZLES = [];
 function addPuzzles(seg, tier, list) { list.forEach((p) => PUZZLES.push(Object.assign({ seg, d: tier }, p))); }
 
+// Simple, obvious traits of each animal, used to reject unfair Pictures boards: if one of these
+// singles out an animal that isn't the odd one, the board has two answers and is never shown.
+// w lives in or by water, f flies, s scales, u fur, e feathers, l has legs, i insect.
+const EMOJI_TRAITS = {
+  "🐄": "ul", "🐑": "ul", "🐓": "el", "🐔": "el", "🐐": "ul", "🐴": "ul", "🦁": "ul", "🐯": "ul", "🦒": "ul", "🐘": "l",
+  "🦓": "ul", "🐆": "ul", "🐈": "ul", "🐕": "ul", "🐺": "ul", "🦊": "ul", "🐻": "ul", "🐹": "ul", "🐇": "ul", "🐠": "ws",
+  "🦜": "efl", "🐊": "wsl", "🦈": "w", "🐟": "ws", "🐙": "w", "🦀": "wl", "🐬": "w", "🐳": "w", "🦑": "w", "🐪": "ul",
+  "🦇": "ufl", "🐝": "ifl", "🦆": "wefl", "🦅": "efl", "🦋": "ifl", "🦉": "efl", "🐧": "wel", "🐢": "wsl", "🦔": "l",
+  "🐼": "ul", "🦨": "ul", "🐸": "wl", "🐍": "s", "🐒": "ul", "🦝": "ul", "🐿️": "ul", "🐌": "", "🐂": "ul", "🦏": "l",
+  "🐏": "ul", "🦍": "ul", "🐞": "ifl", "🦎": "sl", "🐦": "efl", "🐜": "il", "🕷️": "l", "🦂": "l", "🦗": "ifl",
+  "🦢": "wefl", "🦩": "wefl", "🦛": "wl", "🦘": "ul", "🐨": "ul", "🐡": "ws"
+};
+
 // Caption under each emoji tile (also read out by screen readers).
 const EMOJI_NAMES = {
   "🍎": "Apple", "🍌": "Banana", "🍇": "Grapes", "🍓": "Strawberry", "🍐": "Pear", "🍑": "Peach", "🍒": "Cherries",

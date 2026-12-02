@@ -51,6 +51,8 @@ server.listen(0, "127.0.0.1", async () => {
         await runChrome(["--virtual-time-budget=30000", "--window-size=500,860", `--screenshot=${path.join(dir, s + ".png")}`, `${base}/tests/e2e.html?shot=${s}`]);
         console.log(`  screenshot: tests/.shots/${s}.png`);
       }
+      await runChrome(["--virtual-time-budget=30000", "--window-size=1600,900", `--screenshot=${path.join(dir, "desk.png")}`, `${base}/tests/e2e.html?shot=desk`]);
+      console.log("  screenshot: tests/.shots/desk.png (laptop size)");
     }
   } finally { server.close(); process.exit(code); }
 });

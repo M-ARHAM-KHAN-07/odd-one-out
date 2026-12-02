@@ -74,3 +74,81 @@ addPuzzles("world", 5, [
   { set: ["Saudi Arabia", "Kuwait", "Qatar", "Oman", "Bahrain"], odd: ["Iraq", "Egypt", "Pakistan"],
     rule: "Countries with no permanent rivers", keys: ["river", "no river", "without river"], hint: "Think about where the water comes from." }
 ]);
+
+// ---- more Science ----
+addPuzzles("science", 1, [
+  { set: ["Moon", "Stars", "Comet", "Planet", "Meteor"], odd: ["Rainbow", "Sunrise"],
+    rule: "Seen in the night sky", keys: ["night", "sky", "space", "dark"], hint: "Look up after dark." },
+  { set: ["Ice", "Steam", "Snow", "Rain", "Fog"], odd: ["Sand", "Smoke", "Dust"],
+    rule: "Forms of water", keys: ["water", "h2o", "melt", "freeze"], hint: "Heat it or freeze it." },
+  { set: ["Tree", "Mushroom", "Bird", "Grass", "Fish"], odd: ["Rock", "River", "Cloud"],
+    rule: "Living things", keys: ["living", "alive", "life", "grow"], hint: "Do they grow and need food?" }
+]);
+addPuzzles("science", 2, [
+  { set: ["Oxygen", "Hydrogen", "Helium", "Nitrogen"], odd: ["Iron", "Salt", "Sugar"],
+    rule: "Gases", keys: ["gas", "air"], hint: "Solid, liquid or gas?" },
+  { set: ["Pupil", "Iris", "Lens", "Retina", "Cornea"], odd: ["Eardrum", "Tongue", "Nostril"],
+    rule: "Parts of the eye", keys: ["eye", "see", "sight", "vision"], hint: "Look in a mirror, closely." },
+  { set: ["Microscope", "Telescope", "Thermometer", "Test tube", "Magnifier"], odd: ["Guitar", "Paintbrush", "Pillow"],
+    rule: "Science equipment", keys: ["science", "lab", "scientist", "experiment", "equipment"], hint: "What's in a laboratory?" }
+]);
+addPuzzles("science", 3, [
+  { set: ["Sun", "Candle", "Bulb", "Torch", "Fire"], odd: ["Moon", "Mirror"],
+    rule: "Make their own light", keys: ["own light", "light", "glow", "shine", "emit"], hint: "One of them only borrows light." },
+  { set: ["Stomach", "Intestine", "Oesophagus", "Mouth", "Liver"], odd: ["Lungs", "Brain", "Heart"],
+    rule: "Digestive system", keys: ["digest", "food", "eat"], hint: "Follow your lunch." },
+  { set: ["Petal", "Stamen", "Sepal", "Pollen", "Pistil"], odd: ["Bark", "Root", "Twig"],
+    rule: "Parts of a flower", keys: ["flower", "bloom", "blossom"], hint: "Look closely at a rose." }
+]);
+addPuzzles("science", 4, [
+  { set: ["Granite", "Marble", "Basalt", "Limestone", "Slate"], odd: ["Iron", "Copper", "Gold"],
+    rule: "Types of rock", keys: ["rock", "stone", "geolog"], hint: "Not metals." },
+  { set: ["Bat", "Whale", "Dolphin", "Platypus", "Seal"], odd: ["Shark", "Penguin", "Ostrich"],
+    id: "surprising-mammals", rule: "Mammals (even if they don't look it)", keys: ["mammal", "milk", "warm"], hint: "How do they feed their babies?" },
+  { set: ["Temperature", "Angle", "Latitude", "Longitude"], odd: ["Weight", "Length", "Speed"],
+    rule: "Measured in degrees", keys: ["degree"], hint: "What unit would you use?" }
+]);
+addPuzzles("science", 5, [
+  { set: ["Fluorine", "Chlorine", "Bromine", "Iodine"], odd: ["Neon", "Oxygen", "Sodium"],
+    rule: "Halogens", keys: ["halogen", "group 17", "group 7"], hint: "Same column of the periodic table." },
+  { set: ["Pluto", "Ceres", "Eris", "Makemake", "Haumea"], odd: ["Mercury", "Titan", "Europa"],
+    rule: "Dwarf planets", keys: ["dwarf"], hint: "Too small to be a full planet." },
+  { set: ["Light", "Radio waves", "X-rays", "Microwaves"], odd: ["Sound", "Wind", "Rocket"],
+    rule: "Travel at the speed of light", keys: ["speed of light", "light", "electromagnetic", "wave"], hint: "Nothing goes faster." }
+]);
+
+// ---- more World ----
+addPuzzles("world", 1, [
+  { set: ["Karachi", "Lahore", "Islamabad", "Peshawar", "Quetta", "Multan"], odd: ["Delhi", "Dhaka", "Kabul"],
+    rule: "Cities in Pakistan", keys: ["pakistan"], hint: "Which country?" },
+  { set: ["Mumbai", "Delhi", "Kolkata", "Chennai", "Bengaluru"], odd: ["Lahore", "Dhaka", "Kathmandu"],
+    rule: "Cities in India", keys: ["india"], hint: "Which country?" }
+]);
+addPuzzles("world", 2, [
+  { set: ["London", "Manchester", "Liverpool", "Edinburgh", "Cardiff", "Glasgow"], odd: ["Dublin", "Paris", "Amsterdam"],
+    rule: "Cities in the UK", keys: ["uk", "britain", "british", "united kingdom", "england"], hint: "One of them is just across the water." },
+  { set: ["Saudi Arabia", "Iran", "Iraq", "Jordan", "Oman", "Qatar"], odd: ["Greece", "Italy", "Nepal"],
+    rule: "Countries in the Middle East", keys: ["middle east", "gulf", "arab"], hint: "Which region?" }
+]);
+addPuzzles("world", 3, [
+  { set: ["Paris", "Berlin", "Madrid", "Rome", "Vienna", "Lisbon"], odd: ["Istanbul", "Barcelona", "Milan"],
+    rule: "Capitals in Europe", keys: ["capital", "europe"], hint: "Big city isn't the same as capital." },
+  { set: ["Switzerland", "Austria", "France", "Italy", "Germany", "Slovenia"], odd: ["Spain", "Poland", "Belgium"],
+    rule: "The Alps run through them", keys: ["alps", "alpine", "mountain"], hint: "Think of skiing in Europe." },
+  { set: ["Red", "Black", "Dead", "Caspian", "Arabian", "Baltic"], odd: ["Pacific", "Atlantic", "Indian"],
+    rule: "Seas (not oceans)", keys: ["sea"], hint: "Smaller bodies of water." }
+]);
+addPuzzles("world", 4, [
+  { set: ["Russia", "Canada", "China", "USA", "Brazil", "Australia"], odd: ["Pakistan", "Mexico", "Indonesia"],
+    rule: "Bigger than India by area", keys: ["bigger", "larger", "area", "size", "india"], hint: "Compare them on a map." }
+]);
+addPuzzles("world", 5, [
+  { set: ["Bolivia", "Colombia", "Philippines", "Saudi Arabia"], odd: ["Brazil", "Japan", "Kenya"],
+    why: { Bolivia: "Simón Bolívar", Colombia: "Christopher Columbus", Philippines: "King Philip II of Spain", "Saudi Arabia": "the House of Saud" },
+    rule: "Named after a person", keys: ["named after", "person", "people", "man", "king"], hint: "Who were they named after?" },
+  { set: ["La Paz", "Quito", "Bogotá", "Addis Ababa", "Thimphu"], odd: ["Lima", "Cairo", "Dhaka"],
+    rule: "Capitals high in the mountains", keys: ["high", "altitude", "mountain", "elevation"], hint: "You might feel out of breath." },
+  { set: ["Myanmar", "Sri Lanka", "Iran", "Thailand", "Ghana"], odd: ["Egypt", "Japan", "Peru"],
+    why: { Myanmar: "was Burma", "Sri Lanka": "was Ceylon", Iran: "was Persia", Thailand: "was Siam", Ghana: "was the Gold Coast" },
+    rule: "Used to have a different name", keys: ["name", "renamed", "changed", "used to", "former", "old name"], hint: "Check an old map." }
+]);

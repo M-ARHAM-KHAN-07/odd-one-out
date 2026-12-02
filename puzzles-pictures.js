@@ -127,3 +127,33 @@ addPuzzles("pictures", 5, [
   { set: ["🍅", "🥒", "🌶️", "🥑"], odd: ["🥕", "🥔", "🥦", "🥬"],
     rule: "Vegetables that are really fruits", keys: ["fruit", "seed", "botan"], hint: "Think like a botanist, not a chef." }
 ]);
+
+// ---- more pictures ----
+addPuzzles("pictures", 2, [
+  { set: ["🍳", "🥄", "🍴", "🧂", "🥢"], odd: ["🔨", "🧹", "🖍️"],
+    rule: "Things for cooking and eating", keys: ["kitchen", "cook", "eat", "food", "cutlery", "dinner"], hint: "Which room do they belong in?" },
+  { set: ["📺", "📱", "💻", "🖥️"], odd: ["📻", "⌨️", "🔦"],
+    rule: "Things with a screen", keys: ["screen", "display", "watch"], hint: "Where do you look?" },
+  { set: ["🐚", "⛱️", "🌊", "🦀", "🏄"], odd: ["⛄", "🍂", "🏔️"],
+    rule: "At the beach", keys: ["beach", "sea", "seaside", "summer", "coast"], hint: "Pack your sun cream." }
+]);
+addPuzzles("pictures", 3, [
+  { set: ["❄️", "⛄", "🧊", "🍦"], odd: ["🔥", "☕", "🌶️", "☀️"], fam: "hot things",
+    rule: "Cold things", keys: ["cold", "freez", "ice", "chill", "frozen"], hint: "Would you want gloves?" },
+  { set: ["⛸️", "🎿", "🛷", "🏒"], odd: ["⚽", "🏀", "🎾", "🏓"],
+    rule: "Sports on ice or snow", keys: ["ice", "snow", "winter", "cold"], hint: "Wrap up warm." },
+  { set: ["🌡️", "📏", "⏱️", "⚖️"], odd: ["🔨", "✂️", "🖌️", "🔑"],
+    rule: "Used to measure things", keys: ["measur", "how much", "how long", "how hot"], hint: "How hot, how long, how heavy?" }
+]);
+addPuzzles("pictures", 4, [
+  { set: ["🥚", "🥛", "🧀", "🍯", "🧈"], odd: ["🍞", "🍎", "🥕", "🍚"],
+    rule: "Food that comes from animals", keys: ["animal", "cow", "hen", "bee", "farm"], hint: "Who made it? One of them was a bee." },
+  { set: ["🛶", "⛵", "🧊", "🥥"], odd: ["🧱", "⚓", "🔑"],
+    rule: "Things that float", keys: ["float", "water", "sink"], hint: "Drop them in a bath." }
+]);
+addPuzzles("pictures", 5, [
+  { set: ["🍌", "🍇", "🍅", "🥝", "🥑"], odd: ["🍓", "🍒", "🍎"],
+    rule: "Berries (to a botanist)", keys: ["berr", "botan"], hint: "A banana counts. A strawberry doesn't." },
+  { set: ["🐘", "🚌", "🚂", "🐳", "✈️"], odd: ["🐴", "🐄", "🦁"],
+    rule: "Heavier than a car", keys: ["heav", "weigh", "car", "big", "large"], hint: "Picture them on a scale." }
+]);

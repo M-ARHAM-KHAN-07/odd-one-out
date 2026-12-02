@@ -104,3 +104,27 @@ addPuzzles("numbers", 5, [
   { set: ["2", "5", "10", "17", "26", "37", "50", "65", "82"], odd: ["3", "6", "11", "18", "27", "40"], fam: "near squares",
     rule: "One more than a square number", keys: ["square", "plus 1", "plus one", "+1", "one more", "1 more"], hint: "Compare each one to a square number." }
 ]);
+
+// ---- more numbers ----
+addPuzzles("numbers", 1, [
+  { set: ["51", "58", "63", "72", "77", "84", "90", "99"], odd: ["12", "25", "40", "46", "105", "120"],
+    rule: "Between 50 and 100", keys: ["50", "100", "between", "fifties", "over 50", "more than 50"], hint: "How big are they?" }
+]);
+addPuzzles("numbers", 2, [
+  { set: ["15", "25", "35", "45", "50", "52", "58", "75"], odd: ["24", "36", "47", "61", "83"],
+    rule: "Have a 5 in them", keys: ["5", "five", "digit"], hint: "Look at each digit." }
+]);
+addPuzzles("numbers", 3, [
+  { set: ["8", "16", "24", "32", "40", "48", "56", "64", "72", "80"], odd: ["12", "20", "28", "36", "44", "52", "60"],
+    rule: "Multiples of 8", keys: ["8", "eight", "multiple", "times table"], hint: "Count in eights." }
+]);
+addPuzzles("numbers", 4, [
+  { set: ["15", "30", "45", "60", "75", "90", "105", "120"], odd: ["25", "35", "40", "50", "55", "70", "80"],
+    rule: "Multiples of 15", keys: ["15", "fifteen", "multiple", "times table", "quarter"], hint: "Think of minutes on a clock." },
+  { set: ["121", "144", "169", "196", "225", "256", "289"], odd: ["150", "180", "200", "240", "260"],
+    rule: "Square numbers over 100", keys: ["square", "times itself", "multiplied by itself"], hint: "11 x 11, 12 x 12..." }
+]);
+addPuzzles("numbers", 5, [
+  { set: ["53", "59", "61", "67", "71", "73", "79", "83"], odd: ["51", "57", "87", "91"],
+    id: "fake-primes", rule: "Prime numbers (watch out for fakes)", keys: ["prime"], hint: "Some of these only look prime. Try dividing by 3 and 7." }
+]);

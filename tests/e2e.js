@@ -6,7 +6,7 @@ const results = [], errors = [];
 const shot = new URLSearchParams(location.search).get("shot");
 window.__offset = 0;
 window.__err = (m) => errors.push(m);
-let frame, W, D, T;
+let frame, W, D, T, frameSize = null;
 
 // Replaces Date inside the game so tests can move the clock forward (e.g. past midnight).
 function fakeClock() {
@@ -21,7 +21,8 @@ async function load() {
     `addEventListener("error",(e)=>parent.__err(String(e.message)));addEventListener("unhandledrejection",(e)=>parent.__err("rejection: "+e.reason));</script>`;
   if (frame) frame.remove();
   frame = document.createElement("iframe");
-  if (shot === "desk") { frame.style.width = "1600px"; frame.style.height = "900px"; } // a laptop browser window
+  if (frameSize) { frame.style.width = frameSize[0] + "px"; frame.style.height = frameSize[1] + "px"; }
+  else if (shot === "desk") { frame.style.width = "1600px"; frame.style.height = "900px"; } // a laptop browser window
   else { frame.style.width = "390px"; frame.style.height = "844px"; } // an iPhone-size screen
   document.body.appendChild(frame);
   await new Promise((res) => { frame.onload = res; frame.srcdoc = load.html.replace("<head>", "<head>" + pre); });
@@ -292,6 +293,23 @@ async function supporter() {
   check("supporter: turning it off locks packs and resets theme", D.querySelectorAll("#home-segs .seg-card.locked").length === 2 && !D.documentElement.dataset.theme);
 }
 
+// On laptop screens every screen must fit without scrolling.
+async function fitsLaptop() {
+  const fits = () => { const d = D.documentElement; return d.scrollHeight <= W.innerHeight + 2 ? true : [d.scrollHeight, W.innerHeight]; };
+  for (const size of [[1280, 640], [1536, 730], [1920, 950]]) {
+    frameSize = size; await reset();
+    const tag = size.join("x");
+    let f = fits(); check(`fit ${tag}: home`, f === true, f);
+    await click(card("pictures")); f = fits(); check(`fit ${tag}: round`, f === true, f);
+    await click(oddTile(), 300); f = fits(); check(`fit ${tag}: result with rule guess`, f === true, f);
+    await click($("#bonus-skip"), 300); f = fits(); check(`fit ${tag}: result with rule shown`, f === true, f);
+    await click($("#btn-next"));
+    for (let r = 1; r < 5; r++) { await click($("#btn-reveal")); await click($("#btn-next")); }
+    await sleep(1300); f = fits(); check(`fit ${tag}: results screen`, f === true, f);
+  }
+  frameSize = null;
+}
+
 async function emojiRender() {
   const all = new Set();
   for (const p of T.game.byId.values()) for (const t of p.set.concat(p.odds)) if (/\p{Extended_Pictographic}/u.test(t)) all.add(t);
@@ -320,6 +338,9 @@ const SHOTS = {
   async done() { await reset(); await click(card("pictures")); await playPerfect("shot"); await sleep(2500); },
   async archive() { await reset(); await click(card("words")); await revealAll(); await click($("#btn-home")); await click($("#home-archive"), 500); },
   async prostats() { await reset(); T.setSupporter(true); await click(card("words")); await playPerfect("shot"); await click($("#btn-home")); await click(card("science")); await revealAll(); await click($("#btn-home")); await click($("#home-stats")); await click(D.querySelectorAll("#st-themes .theme")[2], 500); D.querySelector("#dlg-stats").scrollTop = 330; },
+  async lapHome() { frameSize = [1536, 730]; await reset(); await click(card("words")); await revealAll(); await click($("#btn-home")); },
+  async lapRound() { frameSize = [1536, 730]; await reset(); await click(card("pictures")); freeze(); await click(oddTile(), 300); await click($("#bonus-skip"), 1200); },
+  async lapDone() { frameSize = [1536, 730]; await reset(); await click(card("numbers")); await playPerfect("shot"); await sleep(2500); },
   async desk() { await reset(); await click(card("pictures")); freeze(); await click(oddTile(), 1200); },
   async supporter() { await reset(); await click($("#home-supporter"), 500); },
   async stats() { await reset(); await click(card("words")); await playPerfect("shot"); await click($("#btn-home")); await click($("#home-stats"), 500); }
@@ -328,7 +349,7 @@ const SHOTS = {
 (async () => {
   try {
     if (shot) { document.body.classList.add("shot"); await SHOTS[shot](); return; }
-    for (const s of [freshHome, messyDaily, reloadShowsResults, midnight, otherSegments, perfectArchive, endlessRun, statsDialog, streak, supporter, oldSave, emojiRender, keyboard]) {
+    for (const s of [freshHome, messyDaily, reloadShowsResults, midnight, otherSegments, perfectArchive, endlessRun, statsDialog, streak, supporter, fitsLaptop, oldSave, emojiRender, keyboard]) {
       try { await s(); } catch (e) { check(`${s.name} crashed`, false, String(e && e.stack || e)); }
     }
     check("no JavaScript errors", errors.length === 0, errors);

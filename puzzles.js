@@ -91,11 +91,14 @@ const EMOJI_NAMES = {
   "🎉": "Party popper", "🧱": "Brick", "🪑": "Chair", "📚": "Books",
   "🏊": "Swimming", "🚣": "Rowing", "🤽": "Water polo", "🏄": "Surfing", "🤿": "Diving mask",
   "🚴": "Cycling", "🏇": "Horse racing", "🏌️": "Golf", "⛹️": "Basketball player",
-  "⚖️": "Balance", "🗺️": "Map", "🕐": "Clock", "⏰": "Alarm clock", "⌚": "Watch", "🕰️": "Mantel clock",
+  "⚖️": "Scales", "🗺️": "Map", "🕐": "Clock", "⏰": "Alarm clock", "⌚": "Watch", "🕰️": "Mantel clock",
   "📅": "Calendar", "⏳": "Hourglass", "🧽": "Sponge", "🥅": "Goal net", "🧳": "Suitcase",
   "🦷": "Tooth", "🌀": "Hurricane", "🎯": "Target", "🧭": "Compass", "💉": "Syringe", "📖": "Book",
   "🧨": "Firecracker", "💡": "Light bulb", "📺": "TV", "📱": "Phone", "💻": "Laptop", "🖨️": "Printer", "🕯️": "Candle",
   "🕷️": "Spider", "🦂": "Scorpion", "🦗": "Cricket", "🐜": "Ant", "🦢": "Swan", "🦩": "Flamingo", "🥛": "Milk",
   "🧈": "Butter", "🦛": "Hippo", "🦘": "Kangaroo", "🐨": "Koala", "🧅": "Onion", "🧄": "Garlic", "🥜": "Peanuts",
-  "🌽": "Corn", "🍅": "Tomato", "🐡": "Blowfish", "🥭": "Mango", "🥑": "Avocado", "🥒": "Cucumber"
+  "🌽": "Corn", "🍅": "Tomato", "🐡": "Blowfish", "🥭": "Mango", "🥑": "Avocado", "🥒": "Cucumber",
+  "🍴": "Knife and fork", "🧂": "Salt", "🧹": "Broom", "🖍️": "Crayon", "🖥️": "Computer", "⌨️": "Keyboard", "🔦": "Torch",
+  "🐚": "Shell", "⛱️": "Beach umbrella", "🌊": "Wave", "🍂": "Autumn leaves", "🎿": "Skis", "🏒": "Ice hockey", "🏓": "Table tennis",
+  "🌡️": "Thermometer", "📏": "Ruler", "⏱️": "Stopwatch", "🔑": "Key", "🍯": "Honey", "⚓": "Anchor", "🥝": "Kiwi"
 };

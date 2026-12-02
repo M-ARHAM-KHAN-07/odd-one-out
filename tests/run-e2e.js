@@ -53,6 +53,7 @@ server.listen(0, "127.0.0.1", async () => {
       }
       await runChrome(["--virtual-time-budget=30000", "--window-size=1600,900", `--screenshot=${path.join(dir, "desk.png")}`, `${base}/tests/e2e.html?shot=desk`]);
       console.log("  screenshot: tests/.shots/desk.png (laptop size)");
+      for (const s of ["lapHome", "lapRound", "lapDone"]) await runChrome(["--virtual-time-budget=30000", "--window-size=1536,730", `--screenshot=${path.join(dir, s + ".png")}`, `${base}/tests/e2e.html?shot=${s}`]);
     }
   } finally { server.close(); process.exit(code); }
 });

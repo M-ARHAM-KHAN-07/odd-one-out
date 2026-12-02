@@ -310,6 +310,20 @@ async function fitsLaptop() {
   frameSize = null;
 }
 
+// On phones the home screen must fit without scrolling.
+async function fitsPhone() {
+  const fits = () => { const d = D.documentElement; return d.scrollHeight <= W.innerHeight + 2 ? true : [d.scrollHeight, W.innerHeight]; };
+  for (const size of [[390, 844], [360, 740], [412, 915], [375, 667]]) {
+    frameSize = size; await reset();
+    const tag = size.join("x");
+    let f = fits(); check(`phone ${tag}: home (new player)`, f === true, f);
+    await click(card("words")); await revealAll(); await click($("#btn-home"));
+    await click(card("pictures")); await click($("#btn-home"));
+    f = fits(); check(`phone ${tag}: home (with stats and a run in progress)`, f === true, f);
+  }
+  frameSize = null;
+}
+
 async function emojiRender() {
   const all = new Set();
   for (const p of T.game.byId.values()) for (const t of p.set.concat(p.odds)) if (/\p{Extended_Pictographic}/u.test(t)) all.add(t);
@@ -341,6 +355,7 @@ const SHOTS = {
   async lapHome() { frameSize = [1536, 730]; await reset(); await click(card("words")); await revealAll(); await click($("#btn-home")); },
   async lapRound() { frameSize = [1536, 730]; await reset(); await click(card("pictures")); freeze(); await click(oddTile(), 300); await click($("#bonus-skip"), 1200); },
   async lapDone() { frameSize = [1536, 730]; await reset(); await click(card("numbers")); await playPerfect("shot"); await sleep(2500); },
+  async phoneSE() { frameSize = [375, 667]; await reset(); await click(card("words")); await revealAll(); await click($("#btn-home")); },
   async desk() { await reset(); await click(card("pictures")); freeze(); await click(oddTile(), 1200); },
   async supporter() { await reset(); await click($("#home-supporter"), 500); },
   async stats() { await reset(); await click(card("words")); await playPerfect("shot"); await click($("#btn-home")); await click($("#home-stats"), 500); }
@@ -349,7 +364,7 @@ const SHOTS = {
 (async () => {
   try {
     if (shot) { document.body.classList.add("shot"); await SHOTS[shot](); return; }
-    for (const s of [freshHome, messyDaily, reloadShowsResults, midnight, otherSegments, perfectArchive, endlessRun, statsDialog, streak, supporter, fitsLaptop, oldSave, emojiRender, keyboard]) {
+    for (const s of [freshHome, messyDaily, reloadShowsResults, midnight, otherSegments, perfectArchive, endlessRun, statsDialog, streak, supporter, fitsLaptop, fitsPhone, oldSave, emojiRender, keyboard]) {
       try { await s(); } catch (e) { check(`${s.name} crashed`, false, String(e && e.stack || e)); }
     }
     check("no JavaScript errors", errors.length === 0, errors);

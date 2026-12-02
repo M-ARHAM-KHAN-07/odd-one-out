@@ -485,3 +485,27 @@ dialog .segs { margin: 12px 0 4px; }
   .rows { gap: 6px; }
   .rows li { padding: 7px 12px; }
 }
+
+/* ---------- phones: the home screen fits without scrolling ---------- */
+@media (max-width: 899px) {
+  .home { min-height: 0; padding: 14px 0 6px; }
+  .home-icon { width: 54px; height: 54px; border-radius: 16px; margin-bottom: 10px; }
+  .logo { font-size: clamp(1.9rem, 9vw, 2.6rem); }
+  .tagline { margin: 8px 0 14px; font-size: .92rem; }
+  .glass { padding: 14px; border-radius: 22px; }
+  .home-sub { margin: 0 0 10px; }
+  .segs { gap: 8px; margin-bottom: 8px; }
+  .seg-card { min-height: 0; padding: 10px 12px; gap: 4px; border-radius: 14px; }
+  .seg-top b { font-size: .98rem; }
+  .seg-sub { font-size: .7rem; }
+  .ghost-row { margin-top: 8px; }
+  .ghost { padding: 8px 4px; }
+  .home-stats { margin-top: 12px; }
+  .supporter-pill { margin-top: 8px; padding: 7px 14px; }
+}
+@media (max-width: 899px) and (max-height: 760px) {
+  .home-icon { display: none; }
+  .home { padding-top: 10px; }
+  .seg-sub { display: none; }
+  .seg-card.done .seg-sub, .seg-card.going .seg-sub, .seg-card.locked .seg-sub { display: flex; }
+}

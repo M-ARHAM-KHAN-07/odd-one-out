@@ -205,3 +205,37 @@ addPuzzles("wordplay", 5, [
     why: { Polish: "polish / Polish", March: "march / March", August: "august (grand) / August", Turkey: "turkey / Turkey", China: "china plates / China", Bill: "a bill / Bill" },
     rule: "Change meaning with a capital letter", keys: ["capital","upper case","uppercase","two meaning","lower case","lowercase"], hint: "polish vs Polish." }
 ]);
+
+// ---- more wordplay ----
+addPuzzles("wordplay", 1, [
+  { set: ["Bed", "Bath", "Class", "Mush", "Store", "Ball"], odd: ["Chair", "Pillow", "Spoon"],
+    rule: "Words that go before \"room\"", keys: ["room"], hint: "Add a word to the end." },
+  { set: ["Bow", "Coat", "Drop", "Fall", "Forest", "Storm"], odd: ["Sun", "Cake", "Spoon"],
+    rule: "Words that follow \"rain\"", keys: ["rain"], hint: "Add a word to the front." },
+  { set: ["Gold", "Star", "Sword", "Cat", "Jelly", "Shell"], odd: ["Bird", "Tree", "Cup"],
+    rule: "Words that go before \"fish\"", keys: ["fish"], hint: "Add a word to the end." },
+  { set: ["Ball", "Man", "Flake", "Fall", "Board", "Storm"], odd: ["Sand", "Cup", "Rain"],
+    rule: "Words that follow \"snow\"", keys: ["snow"], hint: "Add a word to the front." }
+]);
+addPuzzles("wordplay", 2, [
+  { set: ["Bubble", "Whistle", "Candle", "Nose", "Horn", "Trumpet"], odd: ["Spoon", "Book", "Pillow"],
+    rule: "Things you can blow", keys: ["blow", "blew"], hint: "One verb fits all four." },
+  { set: ["Shoelace", "Ribbon", "Knot", "Game", "Rope"], odd: ["Spoon", "Window", "Rock"],
+    rule: "Things you can tie", keys: ["tie", "tied"], hint: "One verb fits all four." }
+]);
+addPuzzles("wordplay", 3, [
+  { set: ["Pencil", "Needle", "Arrow", "Argument", "Story"], odd: ["Ball", "Pillow", "Bubble"],
+    rule: "Things that have a point", keys: ["point"], hint: "Sharp, or the main idea." }
+]);
+addPuzzles("wordplay", 4, [
+  { set: ["Bed", "Bold", "Pick", "Clue", "Grew"], odd: ["Desk", "Lamp", "Fish"],
+    why: { Bed: "red", Bold: "gold", Pick: "pink", Clue: "blue", Grew: "grey" },
+    rule: "Change one letter to make a colour", keys: ["colour", "color", "one letter", "change"], hint: "Swap a single letter." },
+  { set: ["Swallow", "Duck", "Crane", "Swift", "Rook"], odd: ["Sparrow", "Pigeon", "Ostrich"],
+    why: { Swallow: "to swallow", Duck: "to duck", Crane: "a building crane", Swift: "fast", Rook: "a chess piece" },
+    rule: "Birds that are also everyday words", keys: ["bird", "verb", "two meaning", "double meaning", "also"], hint: "Each has another meaning." }
+]);
+addPuzzles("wordplay", 5, [
+  { set: ["Lump", "Polo", "Hulk", "Pinky", "Monopoly", "Hymn", "Union"], odd: ["Hello", "Money", "Lemon"], fam: "keyboard",
+    rule: "Typed with the right hand only", keys: ["right", "keyboard", "one hand"], hint: "Think about your hands on the keyboard." }
+]);

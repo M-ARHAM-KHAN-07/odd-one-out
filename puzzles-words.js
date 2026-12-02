@@ -199,3 +199,45 @@ addPuzzles("words", 5, [
   { set: ["Orion","Lyra","Draco","Cygnus","Pegasus","Leo"], odd: ["Kepler","Hubble","Apollo"],
     rule: "Constellations", keys: ["constellation","star"], hint: "Patterns in the night sky." }
 ]);
+
+// ---- more words ----
+addPuzzles("words", 1, [
+  { set: ["Carrot", "Potato", "Onion", "Cabbage", "Spinach", "Pea", "Broccoli"], odd: ["Apple", "Banana", "Mango", "Grape"],
+    rule: "Vegetables", keys: ["vegetable", "veg"], hint: "Eat your greens." },
+  { id: "fruits-words", set: ["Apple", "Banana", "Mango", "Orange", "Grape", "Pear", "Cherry"], odd: ["Carrot", "Potato", "Onion"],
+    rule: "Fruits", keys: ["fruit"], hint: "Sweet, and they grow on plants." },
+  { set: ["Shark", "Whale", "Octopus", "Crab", "Jellyfish", "Dolphin"], odd: ["Camel", "Horse", "Lion"],
+    rule: "Sea creatures", keys: ["sea", "ocean", "water", "marine", "swim"], hint: "Where do they live?" }
+]);
+addPuzzles("words", 2, [
+  { set: ["Hat", "Cap", "Helmet", "Crown", "Turban", "Hijab"], odd: ["Glove", "Shoe", "Belt", "Sock"],
+    rule: "Worn on the head", keys: ["head", "hat"], hint: "Top to toe: which end?" },
+  { set: ["Tennis", "Basketball", "Badminton", "Volleyball", "Squash", "Netball"], odd: ["Golf", "Cricket", "Rowing"],
+    rule: "Played on a court", keys: ["court", "indoor"], hint: "Where are they played?" },
+  { set: ["Earthquake", "Flood", "Tsunami", "Hurricane", "Drought", "Avalanche"], odd: ["Rainbow", "Sunrise", "Breeze"],
+    rule: "Natural disasters", keys: ["disaster", "natural", "danger", "emergency"], hint: "Which ones make the news for the wrong reasons?" },
+  { set: ["Bark", "Moo", "Neigh", "Hiss", "Roar", "Quack", "Purr"], odd: ["Wag", "Fly", "Swim"],
+    rule: "Sounds animals make", keys: ["sound", "noise", "animal", "call"], hint: "Listen to the farm." },
+  { set: ["Huge", "Giant", "Vast", "Enormous", "Massive", "Immense"], odd: ["Tiny", "Petite", "Little"],
+    rule: "Words meaning big", keys: ["big", "large", "huge", "synonym", "same meaning"], hint: "What do they all mean?" }
+]);
+addPuzzles("words", 3, [
+  { set: ["Camel", "Scorpion", "Lizard", "Rattlesnake", "Jerboa"], odd: ["Penguin", "Walrus", "Seal"],
+    rule: "Desert animals", keys: ["desert", "hot", "sand", "dry"], hint: "Where do they live?" },
+  { set: ["Newton", "Einstein", "Darwin", "Curie", "Galileo", "Tesla"], odd: ["Picasso", "Mozart", "Shakespeare"], fam: "famous people",
+    rule: "Scientists", keys: ["scien", "physic", "inventor"], hint: "Think of the lab, not the stage." },
+  { set: ["Shakespeare", "Dickens", "Tolstoy", "Austen", "Iqbal"], odd: ["Newton", "Picasso", "Mozart"], fam: "famous people",
+    rule: "Writers and poets", keys: ["writer", "author", "poet", "novel"], hint: "Think of the library." },
+  { set: ["Nest", "Den", "Burrow", "Hive", "Stable", "Kennel", "Web"], odd: ["Fence", "Bucket", "Path"],
+    rule: "Animal homes", keys: ["home", "house", "live", "shelter"], hint: "Where do they sleep?" }
+]);
+addPuzzles("words", 4, [
+  { set: ["Teaspoon", "Cup", "Pinch", "Tablespoon", "Dash"], odd: ["Inch", "Mile", "Hour"],
+    rule: "Measurements in a recipe", keys: ["recipe", "cook", "baking", "kitchen", "measur"], hint: "Bake a cake." }
+]);
+addPuzzles("words", 5, [
+  { set: ["Paper", "Compass", "Silk", "Printing", "Kite", "Porcelain"], odd: ["Telephone", "Radio", "Bicycle"],
+    rule: "First made in ancient China", keys: ["china", "chinese", "ancient", "invent"], hint: "Where were they invented?" },
+  { set: ["Pyramids", "Lighthouse", "Colossus", "Hanging Gardens", "Mausoleum"], odd: ["Taj Mahal", "Eiffel Tower", "Great Wall"],
+    rule: "Wonders of the ancient world", keys: ["wonder", "ancient", "seven"], hint: "Only one of them still stands." }
+]);

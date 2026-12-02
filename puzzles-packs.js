@@ -152,3 +152,70 @@ addPuzzles("world", 5, [
     why: { Myanmar: "was Burma", "Sri Lanka": "was Ceylon", Iran: "was Persia", Thailand: "was Siam", Ghana: "was the Gold Coast" },
     rule: "Used to have a different name", keys: ["name", "renamed", "changed", "used to", "former", "old name"], hint: "Check an old map." }
 ]);
+
+// ---- even more Science ----
+addPuzzles("science", 1, [
+  { set: ["Sun", "Fire", "Oven", "Heater", "Candle", "Kettle"], odd: ["Fridge", "Ice", "Fan", "Snow"],
+    rule: "Give off heat", keys: ["heat", "hot", "warm", "burn"], hint: "Hold your hands near them." }
+]);
+addPuzzles("science", 2, [
+  { set: ["Mole", "Worm", "Rabbit", "Badger", "Ant", "Meerkat"], odd: ["Eagle", "Giraffe", "Dolphin"],
+    rule: "Live underground", keys: ["underground", "burrow", "tunnel", "ground", "dig"], hint: "Where are their homes?" },
+  { set: ["Glass", "Water", "Air", "Diamond", "Cling film"], odd: ["Wood", "Brick", "Metal"],
+    rule: "See-through (transparent)", keys: ["transparent", "see through", "see-through", "clear", "light"], hint: "Can you see through them?" }
+]);
+addPuzzles("science", 3, [
+  { set: ["Wood", "Wool", "Cotton", "Stone", "Silk", "Leather"], odd: ["Plastic", "Nylon", "Polyester"],
+    rule: "Natural materials", keys: ["natural", "nature", "not man-made", "not man made"], hint: "Made by nature or in a factory?" },
+  { set: ["Gravity", "Friction", "Magnetism", "Tension"], odd: ["Speed", "Mass", "Heat"],
+    rule: "Forces", keys: ["force", "push", "pull"], hint: "Pushes and pulls." }
+]);
+addPuzzles("science", 4, [
+  { set: ["Plasma", "Platelets", "Red cells", "White cells"], odd: ["Bile", "Saliva", "Tears"],
+    rule: "Parts of blood", keys: ["blood"], hint: "What flows in your veins?" },
+  { set: ["Galileo", "Copernicus", "Kepler", "Hubble"], odd: ["Darwin", "Pasteur", "Mendel"],
+    rule: "Astronomers", keys: ["astronom", "space", "star", "planet", "telescope"], hint: "They looked up." }
+]);
+addPuzzles("science", 5, [
+  { set: ["Hydrogen", "Helium", "Lithium", "Beryllium"], odd: ["Iron", "Gold", "Lead"],
+    rule: "First four elements of the periodic table", keys: ["first", "lightest", "periodic", "1 to 4", "light"], hint: "Start at number 1." },
+  { set: ["Humerus", "Radius", "Ulna", "Carpals"], odd: ["Femur", "Tibia", "Fibula"],
+    rule: "Bones in the arm and hand", keys: ["arm", "hand", "wrist"], hint: "Up or down the body?" }
+]);
+
+// ---- even more World ----
+addPuzzles("world", 1, [
+  { set: ["Kenya", "Egypt", "Nigeria", "Ghana", "Morocco", "Ethiopia"], odd: ["Brazil", "India", "Japan"],
+    rule: "Countries in Africa", keys: ["africa"], hint: "Which continent?" },
+  { set: ["USA", "Canada", "Mexico", "Cuba", "Jamaica"], odd: ["Brazil", "Peru", "Spain"],
+    rule: "Countries in North America", keys: ["north america", "america"], hint: "Which continent?" },
+  { set: ["Beijing", "Shanghai", "Wuhan", "Guangzhou", "Chengdu"], odd: ["Tokyo", "Seoul", "Bangkok"],
+    rule: "Cities in China", keys: ["china", "chinese"], hint: "Which country?" }
+]);
+addPuzzles("world", 2, [
+  { set: ["Taj Mahal", "Great Wall", "Angkor Wat", "Badshahi Mosque", "Petronas Towers"], odd: ["Eiffel Tower", "Colosseum", "Big Ben"],
+    rule: "Landmarks in Asia", keys: ["asia"], hint: "Which continent?" },
+  { set: ["Thailand", "Vietnam", "Malaysia", "Indonesia", "Philippines", "Singapore"], odd: ["Nepal", "Japan", "Pakistan"],
+    rule: "Countries in Southeast Asia", keys: ["southeast asia", "south east asia", "south-east asia", "asean"], hint: "Which part of Asia?" }
+]);
+addPuzzles("world", 3, [
+  { set: ["Etna", "Vesuvius", "Fuji", "Krakatoa", "Kilimanjaro"], odd: ["Everest", "K2", "Matterhorn"],
+    rule: "Volcanoes", keys: ["volcano", "erupt", "lava"], hint: "Some mountains have a hot secret." },
+  { set: ["Cairo", "Nairobi", "Accra", "Addis Ababa", "Rabat", "Dakar"], odd: ["Casablanca", "Lagos", "Johannesburg"],
+    rule: "Capitals in Africa", keys: ["capital", "africa"], hint: "Biggest city isn't always the capital." }
+]);
+addPuzzles("world", 4, [
+  { set: ["Lima", "Santiago", "Bogotá", "Buenos Aires", "Quito", "Caracas"], odd: ["Rio de Janeiro", "São Paulo", "Medellín"],
+    rule: "Capitals in South America", keys: ["capital", "south america"], hint: "Biggest city isn't always the capital." },
+  { set: ["India", "China", "Afghanistan", "Iran"], odd: ["Nepal", "Tajikistan", "Bangladesh"],
+    rule: "Share a border with Pakistan", keys: ["pakistan", "border", "neighbour", "neighbor"], hint: "Look at a map of Pakistan." },
+  { set: ["Pakistan", "China", "Nepal", "Bhutan", "Bangladesh", "Myanmar"], odd: ["Sri Lanka", "Thailand", "Maldives"],
+    rule: "Share a border with India", keys: ["india", "border", "neighbour", "neighbor"], hint: "Land borders only." },
+  { set: ["Vatican City", "Monaco", "Nauru", "Tuvalu", "San Marino"], odd: ["Belgium", "Nepal", "Cuba"],
+    rule: "The world's smallest countries", keys: ["small", "tiny", "little"], hint: "You could walk across some of them." }
+]);
+addPuzzles("world", 5, [
+  { set: ["South Africa", "Bolivia", "Netherlands", "Sri Lanka"], odd: ["Egypt", "France", "Japan"],
+    why: { "South Africa": "Pretoria, Cape Town and Bloemfontein", Bolivia: "Sucre and La Paz", Netherlands: "Amsterdam and The Hague", "Sri Lanka": "Colombo and Kotte" },
+    rule: "More than one capital city", keys: ["capital", "two capital", "more than one", "several"], hint: "Where does the government sit?" }
+]);

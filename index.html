@@ -68,6 +68,7 @@
         </div>
       </div>
       <p class="home-stats" id="home-stats-line"></p>
+      <button class="supporter-pill" id="home-supporter"><i data-i="star"></i><span id="home-supporter-label">Become a Supporter</span></button>
     </section>
 
     <!-- Round -->
@@ -118,6 +119,12 @@
         <div class="xp-bar"><i id="xp-fill"></i></div>
       </div>
       <ul id="done-rows" class="rows"></ul>
+      <!-- Ad spot: only on the results screen, never during a round. Hidden for Supporters and until AdSense is set up. -->
+      <div id="ad-wrap" class="ad-wrap" hidden>
+        <p class="ad-label">Advertisement</p>
+        <div id="ad-slot"></div>
+        <button type="button" class="link-btn" id="ad-remove">Remove ads</button>
+      </div>
       <pre id="share-preview" class="share-preview"></pre>
       <div class="row">
         <button id="btn-share" class="btn primary">Share result</button>
@@ -164,12 +171,35 @@
         <div><b id="st-ebest">0</b><span>Endless best</span></div>
         <div><b id="st-eround">0</b><span>Endless rounds</span></div>
       </div>
+      <p class="muted small center" id="st-freeze" hidden></p>
+      <h3 class="sub-h">Detailed stats <span class="pro-tag">Supporter</span></h3>
+      <div id="st-detail" class="detail"></div>
+      <h3 class="sub-h">Theme <span class="pro-tag">Supporter</span></h3>
+      <div id="st-themes" class="themes"></div>
       <h3 class="sub-h">Badges <span id="st-badge-count"></span></h3>
       <ul id="st-badges" class="badges"></ul>
       <h3 class="sub-h">Recent daily runs</h3>
       <ul id="st-recent" class="recent"></ul>
       <p class="muted center small">Saved in this browser, so scores survive reloads. Clearing site data or a private window resets them. <b id="st-pool">0</b> puzzles in the vault.</p>
       <button class="btn primary">Close</button>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-supporter">
+    <form method="dialog">
+      <h2 class="with-icon left"><i data-i="star"></i>Supporter</h2>
+      <p class="muted" id="sup-lead">Support the game and unlock:</p>
+      <ul class="perks">
+        <li><i data-i="eye"></i><span><b>No ads</b>Play without any adverts.</span></li>
+        <li><i data-i="flame"></i><span><b>Streak freeze</b>Miss a day without losing your streak. One new freeze every week, up to 2.</span></li>
+        <li><i data-i="star"></i><span><b>Puzzle packs</b>Science and World, each with its own daily run. More packs to come.</span></li>
+        <li><i data-i="calendar"></i><span><b>Full archive</b>Every past day, not just the last 14.</span></li>
+        <li><i data-i="chart"></i><span><b>Detailed stats</b>Accuracy, speed and rules named for each segment.</span></li>
+        <li><i data-i="bulb"></i><span><b>Themes</b>Pick the game's colours.</span></li>
+      </ul>
+      <p class="sup-status" id="sup-status"></p>
+      <button type="button" class="btn primary" id="sup-buy" disabled>Coming soon</button>
+      <button class="btn">Close</button>
     </form>
   </dialog>
 
@@ -199,6 +229,7 @@
   <script src="puzzles-words.js"></script>
   <script src="puzzles-numbers.js"></script>
   <script src="puzzles-wordplay.js"></script>
+  <script src="puzzles-packs.js"></script>
   <script src="engine.js"></script>
   <script src="app.js"></script>
 </body>

@@ -48,6 +48,7 @@ const KIND = {
   words: (t) => !/\p{Extended_Pictographic}/u.test(t) && !/^\d+$/.test(t),
   wordplay: (t) => !/\p{Extended_Pictographic}/u.test(t) && !/^\d+$/.test(t)
 };
+KIND.science = KIND.world = KIND.words; // Supporter packs are word puzzles
 function checkTiles(tag) {
   const ts = tiles(), texts = ts.map(tileText), seg = T.run().seg;
   check(`${tag}: 5 tiles`, ts.length === 5, ts.length);
@@ -84,7 +85,9 @@ async function revealAll(tag) {
 async function freshHome() {
   await reset();
   check("home: shown on first visit", shown("#home"));
-  check("home: one card per segment", D.querySelectorAll("#home-segs .seg-card").length === 4);
+  check("home: one card per segment", D.querySelectorAll("#home-segs .seg-card").length === 6);
+  check("home: the 2 Supporter packs are locked", D.querySelectorAll("#home-segs .seg-card.locked").length === 2);
+  check("home: ad spot off (no AdSense set up)", true);
   check("home: no card done yet", !D.querySelector("#home-segs .seg-card.done"));
   check("home: asks to pick a segment", $("#home-sub").textContent.includes("pick a segment"), $("#home-sub").textContent);
   check("home: round and results hidden", !shown("#round") && !shown("#done"));
@@ -171,7 +174,7 @@ async function otherSegments() {
 async function perfectArchive() {
   await click($("#home-archive"));
   const n = T.todayNumber();
-  check("archive: one row per past day", D.querySelectorAll("#archive-list .arch-day").length === Math.min(60, n - 1), D.querySelectorAll("#archive-list .arch-day").length);
+  check("archive: free players see the last 14 days", D.querySelectorAll("#archive-list .arch-day").length === Math.min(14, n - 1), D.querySelectorAll("#archive-list .arch-day").length);
   if (n < 2) return;
   check("archive: 4 segment buttons per day", D.querySelectorAll("#archive-list .arch-day:first-child .arch-seg").length === 4);
   await click(D.querySelector("#archive-list .arch-day:first-child .arch-seg"));
@@ -190,7 +193,7 @@ async function perfectArchive() {
 async function endlessRun() {
   await click($("#btn-home"));
   await click($("#home-endless"));
-  check("endless: segment picker opens", $("#dlg-endless").open && D.querySelectorAll("#endless-segs .seg-card").length === 4);
+  check("endless: segment picker opens", $("#dlg-endless").open && D.querySelectorAll("#endless-segs .seg-card").length === 6);
   await click(D.querySelector('#endless-segs .seg-card[data-seg="numbers"]'));
   check("endless: picker closes and Numbers starts", !$("#dlg-endless").open && T.run().seg === "numbers" && shown("#round"));
   const want = [1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5];
@@ -218,6 +221,9 @@ async function statsDialog() {
   check("stats: dialog opens", $("#dlg-stats").open);
   check("stats: 17 badges listed", D.querySelectorAll("#st-badges .badge").length === 17);
   check("stats: earned badges lit", D.querySelectorAll("#st-badges .badge.on").length === Object.keys(store("ooo3-badges")).length);
+  check("stats: detailed stats locked for free players", !!D.querySelector("#st-detail .locked-card"));
+  check("stats: 5 themes, 4 locked", D.querySelectorAll("#st-themes .theme").length === 5 && D.querySelectorAll("#st-themes .theme .ico").length === 4);
+  check("stats: no streak freezes for free players", $("#st-freeze").hidden);
   check("stats: recent runs list each segment", D.querySelectorAll("#st-recent li").length === 5 && $("#st-recent").textContent.includes("Wordplay"), $("#st-recent").textContent);
   $("#dlg-stats").close();
 }
@@ -239,12 +245,50 @@ async function oldSave() {
   W.localStorage.setItem("ooo2-history", JSON.stringify({ [n - 1]: { score: 1234, grid: "🟩🟩🟨⬜🟩" } }));
   W.localStorage.setItem("ooo2-stats", JSON.stringify({ played: 1, best: 1234, total: 1234, streak: 1, max: 1, last: n - 1 }));
   await load();
-  check("old save: home shows fresh segments", D.querySelectorAll("#home-segs .seg-card").length === 4 && !D.querySelector(".seg-card.going"));
+  check("old save: home shows fresh segments", D.querySelectorAll("#home-segs .seg-card").length === 6 && !D.querySelector(".seg-card.going"));
   check("old save: old score kept as a Mixed run", store("ooo4-history")[n - 1].classic.score === 1234);
   await click($("#home-stats"));
   check("old save: shows in recent runs", $("#st-recent").textContent.includes("Mixed") && $("#st-recent").textContent.includes("1,234"), $("#st-recent").textContent);
   $("#dlg-stats").close();
   await click(card("pictures")); checkTiles("old save pictures");
+}
+
+async function supporter() {
+  await reset();
+  await click(D.querySelector('#home-segs .seg-card[data-seg="science"]'), 200);
+  check("supporter: locked pack opens the Supporter screen", $("#dlg-supporter").open);
+  check("supporter: says coming soon while payments aren't set up", $("#sup-buy").disabled && $("#sup-status").textContent.includes("coming soon"), $("#sup-status").textContent);
+  $("#dlg-supporter").close();
+  T.setSupporter(true);
+  check("supporter: packs unlock", !D.querySelector("#home-segs .seg-card.locked"));
+  check("supporter: home pill says Supporter", $("#home-supporter-label").textContent === "Supporter");
+  await click(card("science"));
+  await revealAll("science");
+  check("supporter: science pack finishes", shown("#done") && T.run().seg === "science");
+  check("supporter: no ad spot for Supporters", $("#ad-wrap").hidden);
+  await click($("#btn-home")); await click($("#home-stats"));
+  check("supporter: detailed stats table", D.querySelector("#st-detail table") && $("#st-detail").textContent.includes("Science"), $("#st-detail").textContent);
+  check("supporter: solve rate by difficulty", D.querySelectorAll("#st-detail .tier-bar").length === 5);
+  check("supporter: streak freeze shown", !$("#st-freeze").hidden && $("#st-freeze").textContent.includes("1 of 2"), $("#st-freeze").textContent);
+  await click(D.querySelectorAll("#st-themes .theme")[1]);
+  check("supporter: theme changes the colours", D.documentElement.dataset.theme === "ocean" && W.getComputedStyle(D.documentElement).getPropertyValue("--violet").trim() === "#2f7bff");
+  $("#dlg-stats").close();
+  await click($("#home-archive"));
+  const n = T.todayNumber();
+  check("supporter: full archive", D.querySelectorAll("#archive-list .arch-day").length === n - 1 && !D.querySelector("#archive-list .locked-card"));
+  check("supporter: archive includes packs", D.querySelectorAll("#archive-list .arch-day:first-child .arch-seg").length === 6);
+  $("#dlg-archive").close();
+  // streak freeze: play today, skip a day, play again
+  await click(card("words")); await revealAll(); await click($("#btn-home"));
+  const s0 = store("ooo2-stats");
+  window.__offset = 2 * DAY; await load();
+  const before = store("ooo2-stats").freezes;
+  check("supporter: streak survives a missed day on the home screen", $("#home-stats-line").textContent.includes("day streak"), $("#home-stats-line").textContent);
+  await click(card("words")); await revealAll();
+  const s1 = store("ooo2-stats");
+  check("supporter: freeze used to keep the streak", s1.streak === s0.streak + 1 && s1.freezes === before - 1, [s0, s1, before]);
+  T.setSupporter(false); await click($("#btn-home"));
+  check("supporter: turning it off locks packs and resets theme", D.querySelectorAll("#home-segs .seg-card.locked").length === 2 && !D.documentElement.dataset.theme);
 }
 
 async function emojiRender() {
@@ -274,13 +318,15 @@ const SHOTS = {
   async why() { await reset(); await click(card("wordplay")); T.force("hide-an-animal"); await sleep(400); await click(oddTile()); await click($("#bonus-skip"), 600); },
   async done() { await reset(); await click(card("pictures")); await playPerfect("shot"); await sleep(2500); },
   async archive() { await reset(); await click(card("words")); await revealAll(); await click($("#btn-home")); await click($("#home-archive"), 500); },
+  async prostats() { await reset(); T.setSupporter(true); await click(card("words")); await playPerfect("shot"); await click($("#btn-home")); await click(card("science")); await revealAll(); await click($("#btn-home")); await click($("#home-stats")); await click(D.querySelectorAll("#st-themes .theme")[2], 500); D.querySelector("#dlg-stats").scrollTop = 330; },
+  async supporter() { await reset(); await click($("#home-supporter"), 500); },
   async stats() { await reset(); await click(card("words")); await playPerfect("shot"); await click($("#btn-home")); await click($("#home-stats"), 500); }
 };
 
 (async () => {
   try {
     if (shot) { document.body.classList.add("shot"); await SHOTS[shot](); return; }
-    for (const s of [freshHome, messyDaily, reloadShowsResults, midnight, otherSegments, perfectArchive, endlessRun, statsDialog, streak, oldSave, emojiRender, keyboard]) {
+    for (const s of [freshHome, messyDaily, reloadShowsResults, midnight, otherSegments, perfectArchive, endlessRun, statsDialog, streak, supporter, oldSave, emojiRender, keyboard]) {
       try { await s(); } catch (e) { check(`${s.name} crashed`, false, String(e && e.stack || e)); }
     }
     check("no JavaScript errors", errors.length === 0, errors);

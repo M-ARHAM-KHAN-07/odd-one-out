@@ -1,8 +1,8 @@
 // Offline support (only active when the site is served over http/https).
 // Network first, so every visit gets the latest files together; the cache is only used offline.
 // (Serving some files from cache and others fresh can mix two versions of the game.)
-const CACHE = "ooo-v7";
-const FILES = ["./", "index.html", "style.css", "puzzles.js", "puzzles-pictures.js", "puzzles-words.js", "puzzles-numbers.js", "puzzles-wordplay.js", "engine.js", "app.js", "icon.svg", "manifest.webmanifest"];
+const CACHE = "ooo-v8";
+const FILES = ["./", "index.html", "style.css", "puzzles.js", "puzzles-pictures.js", "puzzles-words.js", "puzzles-numbers.js", "puzzles-wordplay.js", "puzzles-packs.js", "engine.js", "app.js", "icon.svg", "manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: "reload" })))));

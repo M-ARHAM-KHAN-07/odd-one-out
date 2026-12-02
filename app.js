@@ -11,9 +11,23 @@
   const LAUNCH = Date.UTC(2026, 10, 26);                       // daily run #1 (public launch day)
   // GoatCounter site code, e.g. "oddoneout" for https://oddoneout.goatcounter.com. Empty = no analytics.
   const GOATCOUNTER = "";
-  const ARCHIVE_DAYS = 60;
+  const FREE_ARCHIVE_DAYS = 14;                                // Supporters get every day since launch
+  // Google AdSense. Fill these in once your AdSense account is approved (it needs your own domain):
+  // client is your publisher ID ("ca-pub-..."), slot is the ID of a display ad unit.
+  // Ads only show on the results screen, never during a round, and never to Supporters.
+  const ADSENSE = { client: "", slot: "" };
+  // Until payments are set up, the owner can preview Supporter features by opening the site with
+  // #supporter-preview (and #supporter-off to go back). Set this to false when payments go live.
+  const SUPPORTER_PREVIEW = true;
+  const THEMES = [
+    { id: "midnight", name: "Midnight", c: ["#8b5cff", "#3de8ff"] }, { id: "ocean", name: "Ocean", c: ["#2f7bff", "#3dffd8"] },
+    { id: "sunset", name: "Sunset", c: ["#ff6a3d", "#ffcf4a"] }, { id: "forest", name: "Forest", c: ["#2fbf71", "#b8ff5c"] },
+    { id: "rose", name: "Rose", c: ["#ff4f9a", "#ffb3d9"] }
+  ];
   const RUN_VERSION = 4;
   const SEG_IDS = SEGMENTS.map((s) => s.id);
+  const CORE = SEGMENTS.filter((s) => !s.pack).map((s) => s.id);   // the free segments
+  const isPack = (id) => !CORE.includes(id);
   const segName = (id) => (SEGMENTS.find((s) => s.id === id) || { name: "Mixed" }).name;
   const K = {
     run: (seg) => "ooo4-run-" + seg,            // today's daily run for one segment
@@ -21,7 +35,9 @@
     bests: "ooo4-best",                         // { segment: best daily score }
     stats: "ooo2-stats", sound: "ooo2-sound", visits: "ooo2-visits",
     endlessBest: "ooo2-endless-best", endlessRounds: "ooo2-endless-round",
-    seen: "ooo3-seen", xp: "ooo3-xp", badges: "ooo3-badges", counts: "ooo3-counts"
+    seen: "ooo3-seen", xp: "ooo3-xp", badges: "ooo3-badges", counts: "ooo3-counts",
+    supporter: "ooo4-supporter",                // { since, source } when the player is a Supporter
+    theme: "ooo4-theme", detail: "ooo4-detail"  // chosen theme; per-segment accuracy and speed
   };
   // Before segments, each day had one mixed run. Keep those scores as a "classic" segment.
   (() => {
@@ -109,6 +125,24 @@
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
   };
   const fmt = (n) => Number(n).toLocaleString();
+
+  // ---------- Supporter ----------
+  // One switch for every paid feature. When payments go live, the server confirms a purchase
+  // and calls setSupporter(true, "purchase"); nothing else in the game needs to change.
+  const isSupporter = () => !!store.get(K.supporter, null);
+  function setSupporter(on, source) {
+    if (on) store.set(K.supporter, { since: new Date().toISOString(), source });
+    else { try { localStorage.removeItem(K.supporter); } catch {} }
+    applyTheme();
+  }
+  const canPlay = (seg) => !isPack(seg) || isSupporter();
+  function applyTheme() {
+    const t = isSupporter() ? store.get(K.theme, "midnight") : "midnight";
+    if (t === "midnight") document.documentElement.removeAttribute("data-theme"); else document.documentElement.dataset.theme = t;
+  }
+  if (SUPPORTER_PREVIEW && location.hash === "#supporter-preview") setSupporter(true, "preview");
+  if (SUPPORTER_PREVIEW && location.hash === "#supporter-off") setSupporter(false);
+  applyTheme();
   function todayNumber() {
     const n = new Date();
     return Math.max(1, Math.floor((Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - LAUNCH) / 864e5) + 1);
@@ -383,6 +417,7 @@
     store.set(K.xp, run.xpBefore + run.score);
     save(); // so badges that look at today's finished segments include this one
     run.newBadges = awardBadges(run);
+    recordDetail(run);
     save();
     run.hearts > 0 ? sfx.win() : sfx.lose();
     render(true);
@@ -422,7 +457,7 @@
       run: r, res, five, stats: store.get(K.stats, emptyStats()), counts: store.get(K.counts, {}),
       full: five && res.length === ROUNDS && r.hearts > 0,
       survived: r && r.mode === "unlimited" ? survivedOf(r) : 0,
-      allToday: SEG_IDS.every((s) => { const d = todaysRun(s); return d && d.phase === "done"; })
+      allToday: CORE.every((s) => { const d = todaysRun(s); return d && d.phase === "done"; })
     };
     BADGES.forEach((b) => { if (!have[b.id] && b.test(c)) { have[b.id] = todayNumber(); got.push(b.id); } });
     if (got.length) store.set(K.badges, have);
@@ -472,7 +507,7 @@
   // ---------- home screen ----------
   let home = true;
   function todaysRun(seg) { const d = loadSaved(seg, todayNumber()); return d; }
-  const nextSeg = () => SEG_IDS.find((s) => { const d = todaysRun(s); return !d || d.phase !== "done"; });
+  const nextSeg = () => SEG_IDS.filter(canPlay).find((s) => { const d = todaysRun(s); return !d || d.phase !== "done"; });
   // One card per segment: shows Play, Continue, or today's result.
   function segCard(seg, onPick, withStatus) {
     const s = SEGMENTS.find((x) => x.id === seg), d = withStatus ? todaysRun(seg) : null;
@@ -481,6 +516,12 @@
     const nm = document.createElement("b"); nm.textContent = s.name;
     top.append(iconEl(seg), nm);
     const sub = document.createElement("small"); sub.className = "seg-sub";
+    if (!canPlay(seg)) { // Supporter pack, locked
+      b.classList.add("locked"); top.appendChild(iconEl("lock")); sub.textContent = "Supporter pack";
+      b.append(top, sub); b.addEventListener("click", () => showSupporter());
+      return b;
+    }
+    if (s.pack) b.classList.add("pack");
     if (d && d.phase === "done") { b.classList.add("done"); sub.append(squares(Array.from({ length: ROUNDS }, (_, i) => statusIcon(d.results[i])).join("")), fmt(d.score)); }
     else if (d && (d.round > 0 || d.phase !== "intro")) { b.classList.add("going"); sub.textContent = `Continue · round ${d.round + 1}`; }
     else sub.textContent = s.blurb;
@@ -499,17 +540,102 @@
       const l = document.createElement("small"); l.textContent = text;
       el.append(iconEl(icon), b, l); line.appendChild(el);
     };
-    const streak = s.last >= t - 1 ? s.streak : 0;
+    const streak = streakNow(s, t);
     if (streak) stat("flame", streak, "day streak");
     if (s.best) stat("trophy", fmt(s.best), "best");
     const xp = store.get(K.xp, 0);
     if (xp) { const lv = levelOf(xp); stat("award", `Lv ${lv.L}`, lv.title); }
+    $("#home-supporter-label").textContent = isSupporter() ? "Supporter" : "Become a Supporter";
+    $("#home-supporter").classList.toggle("on", isSupporter());
     renderHomeSub();
   }
   function renderHomeSub() {
-    const done = SEG_IDS.filter((s) => { const d = todaysRun(s); return d && d.phase === "done"; }).length;
-    $("#home-sub").textContent = done === SEG_IDS.length ? `All done today · new runs in ${untilMidnight()}`
-      : `Daily #${todayNumber()} · ${done ? `${done} of ${SEG_IDS.length} done` : "pick a segment"}`;
+    const segs = SEG_IDS.filter(canPlay), done = segs.filter((s) => { const d = todaysRun(s); return d && d.phase === "done"; }).length;
+    $("#home-sub").textContent = done === segs.length ? `All done today · new runs in ${untilMidnight()}`
+      : `Daily #${todayNumber()} · ${done ? `${done} of ${segs.length} done` : "pick a segment"}`;
+  }
+  // Streak shown today. Supporters' streaks survive missed days while they have freezes left.
+  function streakNow(s, t) {
+    if (s.last >= t - 1) return s.streak;
+    return isSupporter() && s.last && (s.freezes || 0) >= t - 1 - s.last ? s.streak : 0;
+  }
+  function refillFreezes() { // Supporters get one streak freeze a week, holding up to 2
+    if (!isSupporter()) return;
+    const s = store.get(K.stats, emptyStats()), wk = Math.floor(todayNumber() / 7);
+    if (s.freezeWeek !== wk) { s.freezes = Math.min(2, (s.freezes || 0) + 1); s.freezeWeek = wk; store.set(K.stats, s); }
+  }
+  function showSupporter() {
+    for (const id of ["dlg-endless", "dlg-archive", "dlg-stats"]) closeDialog($("#" + id));
+    const on = isSupporter(), info = store.get(K.supporter, null);
+    $("#sup-lead").textContent = on ? "Thank you for supporting the game! You have:" : "Support the game and unlock:";
+    $("#sup-status").textContent = on ? (info && info.source === "preview" ? "Preview mode: everything is unlocked on this device only." : "Supporter since " + new Date(info.since).toLocaleDateString()) : "Payments aren't set up yet. Supporter is coming soon.";
+    $("#sup-buy").hidden = on;
+    openDialog($("#dlg-supporter"));
+  }
+  // Per-segment accuracy and speed, shown in Stats for Supporters (recorded for everyone).
+  function recordDetail(r) {
+    const all = store.get(K.detail, {});
+    const d = all[r.seg] || (all[r.seg] = { runs: 0, rounds: 0, perfect: 0, won: 0, revealed: 0, lost: 0, hints: 0, rules: 0, secs: 0, timed: 0, tiers: [0, 0, 0, 0, 0], tiersWon: [0, 0, 0, 0, 0] });
+    d.runs++;
+    r.results.forEach((x) => {
+      if (!x) return;
+      d.rounds++; d[x.status] = (d[x.status] || 0) + 1;
+      if (x.hintPen) d.hints++;
+      if (x.ruleHit) d.rules++;
+      if (won(x) && x.secs != null) { d.secs += x.secs; d.timed++; }
+      const t = Math.min(5, x.tier || 1) - 1; d.tiers[t]++; if (won(x)) d.tiersWon[t]++;
+    });
+    store.set(K.detail, all);
+  }
+  function lockedCard(text) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "locked-card";
+    b.append(iconEl("lock"), text); b.addEventListener("click", showSupporter);
+    return b;
+  }
+  function renderDetail() {
+    const box = $("#st-detail"); box.innerHTML = "";
+    if (!isSupporter()) return box.appendChild(lockedCard("See your accuracy, speed and rules named for each segment"));
+    const all = store.get(K.detail, {}), segs = SEG_IDS.filter((s) => all[s]);
+    if (!segs.length) { box.textContent = "Finish a run to see your numbers here."; return; }
+    const pct = (a, b) => (b ? Math.round((a / b) * 100) + "%" : "-");
+    const table = document.createElement("table"); table.className = "detail-table";
+    table.innerHTML = "<thead><tr><th></th><th>Runs</th><th>First try</th><th>Solved</th><th>Avg time</th><th>Rules</th></tr></thead>";
+    const tb = document.createElement("tbody");
+    segs.forEach((s) => {
+      const d = all[s], tr = document.createElement("tr");
+      [segName(s), d.runs, pct(d.perfect, d.rounds), pct(d.perfect + d.won, d.rounds), d.timed ? (d.secs / d.timed).toFixed(1) + "s" : "-", d.rules].forEach((v, i) => {
+        const td = document.createElement(i ? "td" : "th"); td.textContent = v; tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    });
+    table.appendChild(tb); box.appendChild(table);
+    // solve rate by difficulty, all segments together
+    const bars = document.createElement("div"); bars.className = "tier-bars";
+    TIERS.forEach((name, i) => {
+      const played = segs.reduce((a, s) => a + all[s].tiers[i], 0), got = segs.reduce((a, s) => a + all[s].tiersWon[i], 0);
+      const row = document.createElement("div"); row.className = "tier-bar";
+      const l = document.createElement("span"); l.textContent = name;
+      const bar = document.createElement("i"); const fill = document.createElement("b"); fill.style.width = (played ? (got / played) * 100 : 0) + "%"; bar.appendChild(fill);
+      const v = document.createElement("small"); v.textContent = pct(got, played);
+      row.append(l, bar, v); bars.appendChild(row);
+    });
+    box.appendChild(bars);
+  }
+  function renderThemes() {
+    const box = $("#st-themes"); box.innerHTML = "";
+    const cur = store.get(K.theme, "midnight");
+    THEMES.forEach((t) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "theme" + (isSupporter() && cur === t.id ? " on" : "");
+      b.style.setProperty("--a", t.c[0]); b.style.setProperty("--b", t.c[1]);
+      const dot = document.createElement("i"); const nm = document.createElement("span"); nm.textContent = t.name;
+      b.append(dot, nm);
+      if (!isSupporter() && t.id !== "midnight") b.appendChild(iconEl("lock"));
+      b.addEventListener("click", () => {
+        if (!isSupporter()) { if (t.id !== "midnight") showSupporter(); return; }
+        store.set(K.theme, t.id); applyTheme(); renderThemes();
+      });
+      box.appendChild(b);
+    });
   }
   function untilMidnight() {
     const n = new Date(), ms = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1) - n, p = (x) => String(Math.floor(x)).padStart(2, "0");
@@ -694,6 +820,25 @@
     const ns = run.mode === "daily" ? nextSeg() : null;
     $("#btn-practice").textContent = unlimited ? "Play again" : ns ? `Next: ${segName(ns)}` : "Endless mode";
     $("#next-wrap").hidden = run.mode !== "daily";
+    renderAd();
+  }
+
+  // ---------- ads (Google AdSense) ----------
+  let adScript = false;
+  function renderAd() {
+    const on = !!(ADSENSE.client && ADSENSE.slot) && !isSupporter() && /^https?:/.test(location.protocol);
+    $("#ad-wrap").hidden = !on;
+    if (!on) return;
+    if (!adScript) {
+      const s = document.createElement("script"); s.async = true; s.crossOrigin = "anonymous";
+      s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(ADSENSE.client)}`;
+      document.head.appendChild(s); adScript = true;
+    }
+    const slot = $("#ad-slot"), ins = document.createElement("ins");
+    ins.className = "adsbygoogle"; ins.style.display = "block";
+    Object.assign(ins.dataset, { adClient: ADSENSE.client, adSlot: ADSENSE.slot, adFormat: "auto", fullWidthResponsive: "true" });
+    slot.innerHTML = ""; slot.appendChild(ins);
+    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch {}
   }
 
   // ---------- stats, history & share ----------
@@ -702,7 +847,15 @@
     // Every segment run counts as a run; the streak counts days with at least one finished run.
     const s = store.get(K.stats, emptyStats());
     s.played++; s.best = Math.max(s.best, run.score); s.total += run.score;
-    if (s.last !== run.num) { s.streak = s.last === run.num - 1 ? s.streak + 1 : 1; s.max = Math.max(s.max, s.streak); s.last = run.num; }
+    if (s.last !== run.num) {
+      const missed = run.num - s.last - 1;
+      if (s.last === run.num - 1) s.streak++;
+      else if (s.last && missed > 0 && isSupporter() && (s.freezes || 0) >= missed) { // a streak freeze covers the missed days
+        s.freezes -= missed; s.streak++;
+        setTimeout(() => toast(`Streak freeze used: your ${s.streak}-day streak is safe`, 2600), 1500);
+      } else s.streak = 1;
+      s.max = Math.max(s.max, s.streak); s.last = run.num;
+    }
     store.set(K.stats, s);
   }
   function showStats() {
@@ -710,7 +863,10 @@
     $("#st-played").textContent = s.played;
     $("#st-best").textContent = fmt(s.best);
     $("#st-avg").textContent = s.played ? fmt(Math.round(s.total / s.played)) : "0";
-    $("#st-streak").textContent = s.last >= todayNumber() - 1 ? s.streak : 0;
+    $("#st-streak").textContent = streakNow(s, todayNumber());
+    const fz = $("#st-freeze"); fz.hidden = !isSupporter();
+    fz.textContent = `Streak freezes ready: ${s.freezes || 0} of 2. You get a new one each week.`;
+    renderDetail(); renderThemes();
     $("#st-max").textContent = s.max;
     $("#st-pool").textContent = PUZZLES.length;
     const h = store.get(K.history, {}), today = h[todayNumber()];
@@ -745,11 +901,13 @@
     const ul = $("#archive-list"), h = store.get(K.history, {}), t = todayNumber();
     ul.innerHTML = "";
     // One row per past day, with a button for each segment (its score if already played).
-    for (let n = t - 1; n >= Math.max(1, t - ARCHIVE_DAYS); n--) {
+    // Free players get the last FREE_ARCHIVE_DAYS days; Supporters get every day since launch.
+    const oldest = isSupporter() ? 1 : Math.max(1, t - FREE_ARCHIVE_DAYS);
+    for (let n = t - 1; n >= oldest; n--) {
       const li = document.createElement("li"); li.className = "arch-day";
       const l = document.createElement("span"); l.className = "arch-date"; l.textContent = `#${n} · ${dateOf(n)}`;
       const row = document.createElement("span"); row.className = "arch-segs";
-      SEG_IDS.forEach((s) => {
+      SEG_IDS.filter(canPlay).forEach((s) => {
         const b = document.createElement("button"), got = h[n] && h[n][s];
         b.type = "button"; b.className = "arch-seg" + (got ? " done" : ""); b.title = segName(s);
         b.append(iconEl(s), got ? fmt(got.score) : "Play");
@@ -758,6 +916,7 @@
       });
       li.append(l, row); ul.appendChild(li);
     }
+    if (oldest > 1) { const li = document.createElement("li"); li.appendChild(lockedCard(`${oldest - 1} older day${oldest === 2 ? "" : "s"}: full archive for Supporters`)); ul.appendChild(li); }
     $("#archive-empty").hidden = t > 1;
     openDialog($("#dlg-archive"));
   }
@@ -810,6 +969,8 @@
 
   // ---------- wire up ----------
   $("#home-endless").addEventListener("click", showEndless);
+  $("#home-supporter").addEventListener("click", showSupporter);
+  $("#ad-remove").addEventListener("click", showSupporter);
   $("#home-archive").addEventListener("click", showArchive);
   $("#home-stats").addEventListener("click", showStats);
   $("#home-help").addEventListener("click", () => openDialog($("#dlg-help")));
@@ -847,6 +1008,7 @@
   // First visit after this update: lifetime XP starts from your daily scores so far.
   if (store.get(K.xp, null) == null) store.set(K.xp, store.get(K.stats, emptyStats()).total);
   awardBadges(null); // streak and count badges earned before badges existed
+  refillFreezes();
 
   renderSoundBtn();
   start(todayNumber(), "daily", nextSeg() || SEG_IDS[0]);
@@ -855,7 +1017,8 @@
 
   // Test hook: only present when a test page sets window.__OOO_TEST__ before loading the game.
   if (window.__OOO_TEST__) Object.assign(window.__OOO_TEST__, {
-    run: () => run, puzzle: () => puzzle, odd: () => odd, game: GAME, glyphOk, todayNumber, levelOf, BADGES, SEG_IDS,
+    run: () => run, puzzle: () => puzzle, odd: () => odd, game: GAME, glyphOk, todayNumber, levelOf, BADGES, SEG_IDS, CORE,
+    setSupporter: (on) => { setSupporter(on, "test"); refillFreezes(); render(); }, isSupporter, ADSENSE,
     force(id) { const p = GAME.byId.get(id); run.rounds[run.round] = ENGINE.makeRound(p, 1); setupRound(); builtFor = ""; render(); }
   });
 })();

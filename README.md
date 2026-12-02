@@ -71,3 +71,16 @@ Events (under "Events" in the GoatCounter dashboard):
 
 ## Put it online (free)
 Drag this folder onto https://app.netlify.com/drop, or push it to a GitHub repo and enable GitHub Pages.
+
+## Supporter (premium) and ads
+All paid features hang off one switch, `isSupporter()` in `app.js`:
+- No ads, streak freeze (one a week, up to 2), puzzle packs (`puzzles-packs.js`, segments marked `pack: true` in `puzzles.js`), full archive (free players get the last 14 days), detailed stats and themes.
+- Payments aren't connected yet, so the Supporter screen says "coming soon". To preview everything on your own device, open the site with `#supporter-preview` at the end of the address (`#supporter-off` to undo). Set `SUPPORTER_PREVIEW = false` when payments go live.
+- Going live (once you have a domain and a small server): use a checkout provider (e.g. Lemon Squeezy, Paddle or Gumroad). After payment, the provider tells your server, the server gives the player a licence key, and the game checks the key with your server and calls `setSupporter(true, "purchase")`. Don't do the check only in the browser, since anyone could fake it.
+
+Ads use Google AdSense and only appear on the results screen, never during a round, and never for Supporters:
+1. Buy a domain and point it at the site (GitHub Pages supports custom domains).
+2. Apply at adsense.google.com with that domain. When approved, create a display ad unit.
+3. Put your publisher ID (`ca-pub-...`) and the ad unit's slot ID in `ADSENSE` at the top of `app.js`.
+4. Add an `ads.txt` file at the root of the site with the line AdSense gives you.
+5. In AdSense, open Blocking controls > Sensitive categories and block anything you don't want (e.g. dating, gambling, alcohol). Block individual ads in the Ad review center.

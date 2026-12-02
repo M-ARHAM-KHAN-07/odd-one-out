@@ -27,7 +27,10 @@ const SEGMENTS = [
   { id: "pictures", name: "Pictures", blurb: "Emoji puzzles for every age" },
   { id: "words", name: "Words", blurb: "Categories and general knowledge" },
   { id: "numbers", name: "Numbers", blurb: "Patterns, times tables and tricks" },
-  { id: "wordplay", name: "Wordplay", blurb: "Hidden words and double meanings" }
+  { id: "wordplay", name: "Wordplay", blurb: "Hidden words and double meanings" },
+  // Supporter packs (pack: true): locked unless the player is a Supporter.
+  { id: "science", name: "Science", blurb: "Plants, space, energy and more", pack: true },
+  { id: "world", name: "World", blurb: "Countries, mountains and rivers", pack: true }
 ];
 const PUZZLES = [];
 function addPuzzles(seg, tier, list) { list.forEach((p) => PUZZLES.push(Object.assign({ seg, d: tier }, p))); }

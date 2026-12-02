@@ -46,7 +46,7 @@ server.listen(0, "127.0.0.1", async () => {
     }
     if (process.argv.includes("--shots")) {
       const dir = path.join(__dirname, ".shots"); fs.mkdirSync(dir, { recursive: true });
-      for (const s of ["home", "play", "emoji", "numbers", "why", "done", "archive", "stats"]) {
+      for (const s of ["home", "play", "emoji", "numbers", "why", "done", "archive", "supporter", "stats", "prostats"]) {
         // Chrome won't open a window narrower than ~500px, so the page shows the game in a 390x844 frame.
         await runChrome(["--virtual-time-budget=30000", "--window-size=500,860", `--screenshot=${path.join(dir, s + ".png")}`, `${base}/tests/e2e.html?shot=${s}`]);
         console.log(`  screenshot: tests/.shots/${s}.png`);

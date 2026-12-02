@@ -58,10 +58,10 @@
       <p class="tagline">Four belong. One doesn't. Find it fast.</p>
 
       <div class="glass">
-        <button class="btn primary big" id="home-play"><span id="home-play-label">Play today's run</span></button>
         <p class="home-sub" id="home-sub"></p>
-        <button class="btn glass-btn" id="home-endless"><i data-i="infinity"></i>Endless mode</button>
+        <div class="segs" id="home-segs"></div>
         <div class="ghost-row">
+          <button class="ghost" id="home-endless"><i data-i="infinity"></i>Endless</button>
           <button class="ghost" id="home-archive"><i data-i="calendar"></i>Archive</button>
           <button class="ghost" id="home-stats"><i data-i="chart"></i>Stats</button>
           <button class="ghost" id="home-help"><i data-i="help"></i>How to play</button>
@@ -132,6 +132,7 @@
     <form method="dialog">
       <h2>How to play</h2>
       <ol>
+        <li>Pick a segment: <b>Pictures</b>, <b>Words</b>, <b>Numbers</b> or <b>Wordplay</b>. Each has its own 5-round run every day.</li>
         <li>Each round shows <b>5 items</b>. Four share a hidden rule, one doesn't.</li>
         <li>Tap the odd one before the <b>clock</b> runs out. Keys <kbd>1</kbd>-<kbd>5</kbd> work too.</li>
         <li>A wrong tap or a timeout costs a <b>heart</b>. Lose all 3 and the run ends.</li>
@@ -172,10 +173,19 @@
     </form>
   </dialog>
 
+  <dialog id="dlg-endless">
+    <form method="dialog">
+      <h2>Endless mode</h2>
+      <p class="muted">Keep going until you run out of hearts. It gets harder as you go, and you win a heart back every 5 rounds. Pick a segment:</p>
+      <div class="segs" id="endless-segs"></div>
+      <button class="btn">Close</button>
+    </form>
+  </dialog>
+
   <dialog id="dlg-archive">
     <form method="dialog">
       <h2>Archive</h2>
-      <p class="muted">Replay any past daily run. Archive runs don't change your streak.</p>
+      <p class="muted">Replay any segment from a past day. Archive runs don't change your streak.</p>
       <p id="archive-empty" class="muted center">No past runs yet. Come back tomorrow!</p>
       <ul id="archive-list" class="archive"></ul>
       <button class="btn primary">Close</button>
@@ -185,11 +195,10 @@
   <div id="toast" class="toast" role="status"></div>
 
   <script src="puzzles.js"></script>
-  <script src="puzzles-1.js"></script>
-  <script src="puzzles-2.js"></script>
-  <script src="puzzles-3.js"></script>
-  <script src="puzzles-4.js"></script>
-  <script src="puzzles-5.js"></script>
+  <script src="puzzles-pictures.js"></script>
+  <script src="puzzles-words.js"></script>
+  <script src="puzzles-numbers.js"></script>
+  <script src="puzzles-wordplay.js"></script>
   <script src="engine.js"></script>
   <script src="app.js"></script>
 </body>

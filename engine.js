@@ -80,11 +80,10 @@ const ENGINE = (() => {
     });
   }
 
-  // A daily run takes at most this many puzzles of one kind, so runs feel varied.
-  const KIND_MAX = { word: 5, emoji: 2, number: 1 };
-
-  function setup(puzzles) {
-    const byId = new Map(), pool = { 1: [], 2: [], 3: [], 4: [], 5: [] };
+  // pool[segment][tier] -> puzzles. Each segment has its own daily schedule.
+  function setup(puzzles, segments) {
+    const byId = new Map(), pool = {};
+    segments.forEach((s) => { pool[s] = { 1: [], 2: [], 3: [], 4: [], 5: [] }; });
     puzzles.forEach((p) => {
       p.id = p.id || slug(p.rule);
       p.odds = [].concat(p.odd);
@@ -92,27 +91,28 @@ const ENGINE = (() => {
       p.kind = all.every(isNumber) ? "number" : all.some(isEmoji) ? "emoji" : "word";
       p.fam = p.fam || p.rule.toLowerCase().replace(/[^a-z ]/g, " ").split(/\s+/).filter(Boolean).slice(0, 2).join(" ");
       byId.set(p.id, p);
-      if (pool[p.d]) pool[p.d].push(p);
+      if (pool[p.seg] && pool[p.seg][p.d]) pool[p.seg][p.d].push(p);
     });
 
     // Daily schedule: day by day from day 1, each tier takes its least recently used puzzle
     // (so nothing repeats until that tier's whole pool has been used), ties broken by a seeded
-    // shuffle, skipping any pick that would repeat a family or overload a kind in the same run.
-    const days = [null], last = new Map();
-    function dailyIds(num) {
-      while (days.length <= num) {
-        const d = days.length, r = rng(hash("day:" + d)), picks = [], fams = new Set(), kinds = {};
+    // shuffle, skipping any pick that would repeat a family in the same run.
+    const sched = {};
+    function dailyIds(seg, num) {
+      const s = sched[seg] || (sched[seg] = { days: [null], last: new Map() });
+      while (s.days.length <= num) {
+        const d = s.days.length, r = rng(hash(`${seg}:day:${d}`)), picks = [], fams = new Set();
         for (let t = 1; t <= 5; t++) {
-          const order = pool[t].map((p) => [p, last.get(p.id) || 0, r()]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map((x) => x[0]);
-          const p = order.find((q) => !fams.has(q.fam) && (kinds[q.kind] || 0) < KIND_MAX[q.kind]) || order[0];
-          picks.push(p.id); fams.add(p.fam); kinds[p.kind] = (kinds[p.kind] || 0) + 1; last.set(p.id, d);
+          const order = pool[seg][t].map((p) => [p, s.last.get(p.id) || 0, r()]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map((x) => x[0]);
+          const p = order.find((q) => !fams.has(q.fam)) || order[0];
+          picks.push(p.id); fams.add(p.fam); s.last.set(p.id, d);
         }
-        days.push(picks);
+        s.days.push(picks);
       }
-      return days[num];
+      return s.days[num];
     }
     return { byId, pool, dailyIds };
   }
 
-  return { rng, hash, shuffle, combos, isEmoji, isNumber, misleads, fair, makeRound, setup, KIND_MAX, norm, isVague, matchesRule };
+  return { rng, hash, shuffle, combos, isEmoji, isNumber, misleads, fair, makeRound, setup, norm, isVague, matchesRule };
 })();

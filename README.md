@@ -1,6 +1,6 @@
 # Odd One Out
 
-A daily run of 5 rounds. Each round shows 5 items: four share a hidden rule, one doesn't. Tap the odd one before the clock runs out. Rounds get harder (Warm-up, Easy-ish, Tricky, Devious, Brutal) and harder rounds give you more time (20s, 25s, 30s, 35s, 40s).
+Four segments, each with its own daily run of 5 rounds: **Pictures** (emoji, good for kids), **Words** (categories and general knowledge), **Numbers** (patterns) and **Wordplay** (hidden words and double meanings). A run only ever contains its own kind of puzzle. Each round shows 5 items: four share a hidden rule, one doesn't. Tap the odd one before the clock runs out. Rounds get harder (Warm-up, Easy-ish, Tricky, Devious, Brutal) and harder rounds give you more time (20s, 25s, 30s, 35s, 40s).
 
 - 3 hearts per run. A wrong tap or a timeout costs one.
 - Score = base (100 x round) + speed bonus + 50 for a first-try spot + 150 if you name the rule.
@@ -11,9 +11,9 @@ A daily run of 5 rounds. Each round shows 5 items: four share a hidden rule, one
 - Reloading mid-round doesn't pause the clock.
 
 Modes:
-- **Daily run**: 5 rounds, one per difficulty tier. Same puzzles for everyone on the same day. Counts toward stats and streak.
-- **Archive** (calendar icon): replay any of the last 60 daily runs. Doesn't affect your streak.
-- **Endless**: keeps going until you run out of hearts. Two Warm-up rounds, then three each of Easy-ish, Tricky and Devious, then Brutal from round 12. Win a heart back every 5 rounds. Prefers puzzles you haven't seen.
+- **Daily runs**: one per segment, 5 rounds each, one per difficulty tier. Same puzzles for everyone on the same day. Any finished segment keeps your streak going.
+- **Archive** (calendar icon): replay any segment from the last 60 days. Doesn't affect your streak.
+- **Endless**: pick a segment and keep going until you run out of hearts. Two Warm-up rounds, then three each of Easy-ish, Tricky and Devious, then Brutal from round 12. Win a heart back every 5 rounds. Prefers puzzles you haven't seen.
 
 Rewards:
 - **Rank** for each run's score: Rookie, Sharp-eyed (400), Pattern hunter (900), Code breaker (1,500), Mastermind (2,100), Odd legend (2,700). Endless ranks go by rounds survived.
@@ -28,8 +28,8 @@ When hosted on http/https it's also installable as an app and works offline (`ma
 ## Files
 - `index.html`, `style.css`, `app.js`: the game
 - `engine.js`: game logic with no DOM (seeded randomness, daily schedule, building a round, rule guesses). Shared by the game and the tests.
-- `puzzles.js`: puzzle format, and the caption for every emoji
-- `puzzles-1.js` ... `puzzles-5.js`: the puzzles, one file per difficulty tier
+- `puzzles.js`: puzzle format, the segment list, and the caption for every emoji
+- `puzzles-pictures.js`, `puzzles-words.js`, `puzzles-numbers.js`, `puzzles-wordplay.js`: the puzzles, one file per segment, tiers 1-5 inside
 - `manifest.webmanifest`, `icon.svg`, `sw.js`: install/offline support
 - `tests/`: automated checks (see below)
 
@@ -43,18 +43,13 @@ When hosted on http/https it's also installable as an app and works offline (`ma
   why: { Scatter: "cat", Pirate: "rat", ... } }             // optional: shown after the round
 ```
 
-What goes in which tier:
-1. **Warm-up**: everyday categories (fruits, colours, farm animals). No wordplay.
-2. **Easy-ish**: narrower categories, light general knowledge, maybe one decoy.
-3. **Tricky**: double meanings (things with keys), compound words (cup + cake), knowledge with a twist.
-4. **Devious**: wordplay (hidden words, add a letter, sounds) and trivia with decoys.
-5. **Brutal**: hard but fair "aha" puzzles you can solve by looking closely, not obscure facts.
+Add puzzles with `addPuzzles("segment", tier, [...])` in that segment's file. Tier 1 is something a child knows; tier 5 is hard but fair (an "aha" you can find by looking closely, not obscure facts). Pictures, Words and Numbers use the plain meaning of things; double meanings and letter tricks go in Wordplay. Everything must suit all ages: no alcohol, gambling, violence or adult themes (the checker flags common words).
 
 Make every board fair: whichever 4 items and odd one get picked, there must be exactly one sensible answer. The usual trap is an item that is "the only animal" or "the only body part" while the other four form an obvious group. If the items are mixed types, use a fixed set of 4. Number rounds are checked automatically (odd/even, digit count, ends in 0 or 5, squares, primes).
 
 Emoji must be from Emoji 12.0 (2019) or older, and need a caption in `EMOJI_NAMES` in `puzzles.js`. Newer emoji don't show on Windows 10 or older phones.
 
-The daily schedule uses each tier's whole pool before repeating a puzzle, never puts two puzzles of one family in a run (e.g. two "hide a ..." puzzles), and uses at most 2 emoji and 1 number puzzle per run. Adding or removing puzzles reshuffles future days (and past days in the archive). That's fine, but a run already in progress keeps its puzzles.
+The daily schedule uses each tier's whole pool before repeating a puzzle, and never puts two puzzles of one family in a run (e.g. two "hide a ..." puzzles). Each segment has its own schedule. Adding or removing puzzles reshuffles future days (and past days in the archive). That's fine, but a run already in progress keeps its puzzles.
 
 Launch date (daily run #1) is `LAUNCH` at the top of `app.js`. Round timers are `LIMITS`.
 

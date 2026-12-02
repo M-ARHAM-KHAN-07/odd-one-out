@@ -1,4 +1,6 @@
-// Puzzle vault. Tiers live in puzzles-1.js (warm-up) ... puzzles-5.js (brutal).
+// Puzzle vault. One file per segment: puzzles-pictures.js, puzzles-words.js, puzzles-numbers.js,
+// puzzles-wordplay.js. Each segment has 5 tiers: 1 warm-up ... 5 brutal.
+// Every daily run is one segment, so a run is always the same kind of puzzle.
 //
 // Each puzzle:
 //   set   4+ items that follow the rule. Each round shows 4 of them, picked at random
@@ -17,10 +19,18 @@
 //   - Every combination of 4 set items + 1 odd item must have exactly one sensible answer.
 //     Watch for a set item that is "the only animal / the only body part" when the other
 //     four form an obvious group. Use a fixed set of 4 when the items are mixed types.
-//   - Tiers 1-2 use the everyday meaning of words. Wordplay and letter tricks are tier 4-5.
+//   - Suitable for all ages: no alcohol, gambling, violence, dating or adult themes.
+//   - Pictures, Words and Numbers use the plain meaning of things. Double meanings and
+//     letter tricks belong in Wordplay.
 //   - Emoji must be Emoji 12.0 (2019) or older so they show on older phones and Windows 10.
+const SEGMENTS = [
+  { id: "pictures", name: "Pictures", blurb: "Emoji puzzles for every age" },
+  { id: "words", name: "Words", blurb: "Categories and general knowledge" },
+  { id: "numbers", name: "Numbers", blurb: "Patterns, times tables and tricks" },
+  { id: "wordplay", name: "Wordplay", blurb: "Hidden words and double meanings" }
+];
 const PUZZLES = [];
-function addPuzzles(tier, list) { list.forEach((p) => PUZZLES.push(Object.assign({ d: tier }, p))); }
+function addPuzzles(seg, tier, list) { list.forEach((p) => PUZZLES.push(Object.assign({ seg, d: tier }, p))); }
 
 // Caption under each emoji tile (also read out by screen readers).
 const EMOJI_NAMES = {
@@ -67,5 +77,9 @@ const EMOJI_NAMES = {
   "🚴": "Cycling", "🏇": "Horse racing", "🏌️": "Golf", "⛹️": "Basketball player",
   "⚖️": "Balance", "🗺️": "Map", "🕐": "Clock", "⏰": "Alarm clock", "⌚": "Watch", "🕰️": "Mantel clock",
   "📅": "Calendar", "⏳": "Hourglass", "🧽": "Sponge", "🥅": "Goal net", "🧳": "Suitcase",
-  "🦷": "Tooth", "🌀": "Hurricane", "🎯": "Target", "🧭": "Compass", "💉": "Syringe", "📖": "Book"
+  "🦷": "Tooth", "🌀": "Hurricane", "🎯": "Target", "🧭": "Compass", "💉": "Syringe", "📖": "Book",
+  "🧨": "Firecracker", "💡": "Light bulb", "📺": "TV", "📱": "Phone", "💻": "Laptop", "🖨️": "Printer", "🕯️": "Candle",
+  "🕷️": "Spider", "🦂": "Scorpion", "🦗": "Cricket", "🐜": "Ant", "🦢": "Swan", "🦩": "Flamingo", "🥛": "Milk",
+  "🧈": "Butter", "🦛": "Hippo", "🦘": "Kangaroo", "🐨": "Koala", "🧅": "Onion", "🧄": "Garlic", "🥜": "Peanuts",
+  "🌽": "Corn", "🍅": "Tomato", "🐡": "Blowfish", "🥭": "Mango", "🥑": "Avocado", "🥒": "Cucumber"
 };

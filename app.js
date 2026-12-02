@@ -12,12 +12,25 @@
   // GoatCounter site code, e.g. "oddoneout" for https://oddoneout.goatcounter.com. Empty = no analytics.
   const GOATCOUNTER = "";
   const ARCHIVE_DAYS = 60;
-  const RUN_VERSION = 3;
+  const RUN_VERSION = 4;
+  const SEG_IDS = SEGMENTS.map((s) => s.id);
+  const segName = (id) => (SEGMENTS.find((s) => s.id === id) || { name: "Mixed" }).name;
   const K = {
-    run: "ooo2-run", stats: "ooo2-stats", history: "ooo2-history", sound: "ooo2-sound", visits: "ooo2-visits",
+    run: (seg) => "ooo4-run-" + seg,            // today's daily run for one segment
+    history: "ooo4-history",                    // { day: { segment: { score, grid } } }
+    bests: "ooo4-best",                         // { segment: best daily score }
+    stats: "ooo2-stats", sound: "ooo2-sound", visits: "ooo2-visits",
     endlessBest: "ooo2-endless-best", endlessRounds: "ooo2-endless-round",
     seen: "ooo3-seen", xp: "ooo3-xp", badges: "ooo3-badges", counts: "ooo3-counts"
   };
+  // Before segments, each day had one mixed run. Keep those scores as a "classic" segment.
+  (() => {
+    const old = (() => { try { return JSON.parse(localStorage.getItem("ooo2-history")); } catch { return null; } })();
+    if (!old || localStorage.getItem(K.history)) return;
+    const h = {};
+    for (const n in old) h[n] = { classic: old[n] };
+    try { localStorage.setItem(K.history, JSON.stringify(h)); } catch {}
+  })();
   const HEART = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
   const COLORS = ["#8b5cff", "#3de8ff", "#ff4fa3", "#ffcf4a", "#3dffa2"];
 
@@ -36,6 +49,7 @@
   const won = (r) => r && (r.status === "perfect" || r.status === "won");
   const BADGES = [
     { id: "first", name: "First run", desc: "Finish a daily run", icon: "flag", test: (c) => c.stats.played >= 1 },
+    { id: "allround", name: "All-rounder", desc: "Finish all four segments in one day", icon: "star", test: (c) => c.allToday },
     { id: "untouchable", name: "Untouchable", desc: "Finish a run without losing a heart", icon: "heart", test: (c) => c.full && c.run.hearts === HEARTS },
     { id: "flawless", name: "Flawless", desc: "Spot all five on the first try", icon: "gem", test: (c) => c.full && c.res.every((r) => r.status === "perfect") },
     { id: "solo", name: "No help needed", desc: "Finish a run with no hints or reveals", icon: "eye", test: (c) => c.full && c.res.every((r) => r.status !== "revealed" && !r.hintPen) },
@@ -71,7 +85,12 @@
     bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7Z"/>',
     crown: '<path d="m2 18 2-11 5 5 3-7 3 7 5-5 2 11Z"/><path d="M4 21h16"/>',
     award: '<circle cx="12" cy="9" r="6"/><path d="m8.2 13.8-1.7 7.7L12 19l5.5 2.5-1.7-7.7"/>',
-    lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'
+    lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+    star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/>',
+    pictures: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
+    words: '<path d="M4 7V5h16v2M9 19h6M12 5v14"/>',
+    numbers: '<path d="M5 9h14M5 15h14M10 3 8 21M16 3l-2 18"/>',
+    wordplay: '<path d="M4 6h4l8 12h4M4 18h4l2.5-3.75M13.5 9.75 16 6h4"/><path d="m18 4 2 2-2 2M18 16l2 2-2 2"/>'
   };
   const iconSvg = (name) => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
   const iconEl = (name) => { const s = document.createElement("span"); s.innerHTML = iconSvg(name); return s.firstChild; };
@@ -118,6 +137,7 @@
     if (typeof d.showModal === "function") d.showModal();
     else { d.setAttribute("open", ""); d.classList.add("fallback"); }
   }
+  function closeDialog(d) { if (typeof d.close === "function") { if (d.open) d.close(); } else d.removeAttribute("open"); }
   document.querySelectorAll("dialog form[method=dialog]").forEach((f) => f.addEventListener("submit", (e) => {
     const d = f.closest("dialog");
     if (typeof d.showModal !== "function") { e.preventDefault(); d.removeAttribute("open"); }
@@ -214,14 +234,14 @@
   const buzz = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch {} };
 
   // ---------- puzzles ----------
-  const GAME = ENGINE.setup(PUZZLES);
+  const GAME = ENGINE.setup(PUZZLES, SEG_IDS);
 
   // ---------- state ----------
   // mode: "daily" (counts for stats, saved), "archive" (a past daily run), "unlimited" (endless, random)
   let run, puzzle, items, odd, tileEls = [], builtFor = "", shown = 0, justLost = false, justGained = false, lastTickSec = 0;
 
-  const newRun = (num, mode) => ({
-    v: RUN_VERSION, num, mode, round: 0, hearts: HEARTS, score: 0, results: [], rounds: [],
+  const newRun = (num, mode, seg) => ({
+    v: RUN_VERSION, num, mode, seg, round: 0, hearts: HEARTS, score: 0, results: [], rounds: [],
     phase: "intro", picks: [], endAt: 0, bonus: null, hint: false
   });
   const endless = () => run.mode === "unlimited";
@@ -243,15 +263,15 @@
       () => true
     ];
     for (const ok of tests) {
-      const c = GAME.pool[tier].filter(ok);
+      const c = GAME.pool[run.seg][tier].filter(ok);
       if (c.length) return c[Math.floor(Math.random() * c.length)];
     }
   }
   function setupRound() {
     let cur = run.rounds[run.round];
     if (!cur || !GAME.byId.has(cur.id)) {
-      const p = endless() ? endlessPick(tierOf(run.round)) : GAME.byId.get(GAME.dailyIds(run.num)[run.round]);
-      const seed = endless() ? Math.floor(Math.random() * 4294967296) : ENGINE.hash(`${run.num}:${run.round}`);
+      const p = endless() ? endlessPick(tierOf(run.round)) : GAME.byId.get(GAME.dailyIds(run.seg, run.num)[run.round]);
+      const seed = endless() ? Math.floor(Math.random() * 4294967296) : ENGINE.hash(`${run.seg}:${run.num}:${run.round}`);
       cur = run.rounds[run.round] = ENGINE.makeRound(p, seed);
     }
     puzzle = GAME.byId.get(cur.id); items = cur.items; odd = cur.odd;
@@ -260,27 +280,16 @@
     const seen = store.get(K.seen, []);
     if (!seen.includes(id)) { seen.push(id); store.set(K.seen, seen.slice(-300)); }
   }
-  function save() { if (run.mode === "daily") store.set(K.run, run); }
+  function save() { if (run.mode === "daily") store.set(K.run(run.seg), run); }
   function bump(key, by = 1) { const c = store.get(K.counts, {}); c[key] = (c[key] || 0) + by; store.set(K.counts, c); }
-
-  // A daily run saved by the previous version stored puzzles by list position, which no longer
-  // match. Keep its score and results, and carry on from the next unplayed round.
-  function loadSaved(num) {
-    const s = store.get(K.run, null);
-    if (!s || s.num !== num) return null;
-    if (s.v === RUN_VERSION) return s;
-    s.v = RUN_VERSION; s.rounds = []; delete s.ids;
-    if (s.phase === "play") s.phase = "intro";
-    else if (s.phase === "resolved") {
-      if (s.hearts <= 0 || s.round >= ROUNDS - 1) s.phase = "done";
-      else { s.round++; s.phase = "intro"; }
-    }
-    return s;
+  function loadSaved(seg, num) {
+    const s = store.get(K.run(seg), null);
+    return s && s.num === num && s.v === RUN_VERSION ? s : null;
   }
 
-  function start(num, mode) {
-    const saved = mode === "daily" ? loadSaved(num) : null;
-    run = saved || newRun(num, mode);
+  function start(num, mode, seg) {
+    const saved = mode === "daily" ? loadSaved(seg, num) : null;
+    run = saved || newRun(num, mode, seg);
     shown = run.score; builtFor = "";
     if (run.phase !== "done") setupRound();
     if (run.phase === "intro" && !home) beginRound(); else render();
@@ -289,7 +298,7 @@
     run.phase = "play"; run.picks = []; run.bonus = null; run.hint = false;
     run.endAt = Date.now() + limitOf(run.round) * 1000;
     lastTickSec = 0; markSeen(puzzle.id);
-    if (run.round === 0) track(`${endless() ? "endless" : run.mode}-start`);
+    if (run.round === 0) track(`${endless() ? "endless" : run.mode}-start-${run.seg}`);
     sfx.start(); save(); render();
   }
 
@@ -359,12 +368,20 @@
       if (run.score > run.prevBest) store.set(K.endlessBest, run.score);
       store.set(K.endlessRounds, Math.max(store.get(K.endlessRounds, 0), n));
     }
-    if (run.mode === "daily") updateStats();
+    if (run.mode === "daily") {
+      updateStats();
+      const b = store.get(K.bests, {}); b[run.seg] = Math.max(b[run.seg] || 0, run.score); store.set(K.bests, b);
+    }
     if (run.mode === "archive") bump("archive");
-    if (!endless()) { const h = store.get(K.history, {}); if (!h[run.num] || run.mode === "daily") h[run.num] = { score: run.score, grid: gridText() }; store.set(K.history, h); }
+    if (!endless()) {
+      const h = store.get(K.history, {}), day = h[run.num] || (h[run.num] = {});
+      if (!day[run.seg] || run.mode === "daily") day[run.seg] = { score: run.score, grid: gridText() };
+      store.set(K.history, h);
+    }
     // rewards: lifetime XP and badges
     run.xpBefore = store.get(K.xp, 0);
     store.set(K.xp, run.xpBefore + run.score);
+    save(); // so badges that look at today's finished segments include this one
     run.newBadges = awardBadges(run);
     save();
     run.hearts > 0 ? sfx.win() : sfx.lose();
@@ -404,7 +421,8 @@
     const c = {
       run: r, res, five, stats: store.get(K.stats, emptyStats()), counts: store.get(K.counts, {}),
       full: five && res.length === ROUNDS && r.hearts > 0,
-      survived: r && r.mode === "unlimited" ? survivedOf(r) : 0
+      survived: r && r.mode === "unlimited" ? survivedOf(r) : 0,
+      allToday: SEG_IDS.every((s) => { const d = todaysRun(s); return d && d.phase === "done"; })
     };
     BADGES.forEach((b) => { if (!have[b.id] && b.test(c)) { have[b.id] = todayNumber(); got.push(b.id); } });
     if (got.length) store.set(K.badges, have);
@@ -441,7 +459,7 @@
     const p = run.phase;
     document.body.classList.toggle("on-home", home);
     $("#home").hidden = !home;
-    $("#puzzle-no").textContent = run.mode === "unlimited" ? "Endless mode" : run.mode === "archive" ? `Archive · run #${run.num}` : "Daily run #" + run.num;
+    $("#puzzle-no").textContent = `${run.mode === "unlimited" ? "Endless" : run.mode === "archive" ? `Archive #${run.num}` : `Daily #${run.num}`} · ${segName(run.seg)}`;
     $("#hud").hidden = home || p === "intro";
     $("#round").hidden = home || !(p === "play" || p === "resolved");
     $("#done").hidden = home || p !== "done";
@@ -453,10 +471,27 @@
 
   // ---------- home screen ----------
   let home = true;
-  function todaysRun() { const d = store.get(K.run, null); return d && d.num === todayNumber() ? d : null; }
+  function todaysRun(seg) { const d = loadSaved(seg, todayNumber()); return d; }
+  const nextSeg = () => SEG_IDS.find((s) => { const d = todaysRun(s); return !d || d.phase !== "done"; });
+  // One card per segment: shows Play, Continue, or today's result.
+  function segCard(seg, onPick, withStatus) {
+    const s = SEGMENTS.find((x) => x.id === seg), d = withStatus ? todaysRun(seg) : null;
+    const b = document.createElement("button"); b.type = "button"; b.className = "seg-card"; b.dataset.seg = seg;
+    const top = document.createElement("span"); top.className = "seg-top";
+    const nm = document.createElement("b"); nm.textContent = s.name;
+    top.append(iconEl(seg), nm);
+    const sub = document.createElement("small"); sub.className = "seg-sub";
+    if (d && d.phase === "done") { b.classList.add("done"); sub.append(squares(Array.from({ length: ROUNDS }, (_, i) => statusIcon(d.results[i])).join("")), fmt(d.score)); }
+    else if (d && (d.round > 0 || d.phase !== "intro")) { b.classList.add("going"); sub.textContent = `Continue · round ${d.round + 1}`; }
+    else sub.textContent = s.blurb;
+    b.append(top, sub);
+    b.addEventListener("click", () => onPick(seg));
+    return b;
+  }
   function renderHome() {
-    const s = store.get(K.stats, emptyStats()), t = todayNumber(), d = todaysRun();
-    $("#home-play-label").textContent = !d || (d.phase === "intro" && d.round === 0) ? "Play today's run" : d.phase === "done" ? "See today's results" : "Continue today's run";
+    const s = store.get(K.stats, emptyStats()), t = todayNumber();
+    const segs = $("#home-segs"); segs.innerHTML = "";
+    SEG_IDS.forEach((id) => segs.appendChild(segCard(id, playDaily, true)));
     const line = $("#home-stats-line"); line.innerHTML = "";
     const stat = (icon, value, text) => {
       const el = document.createElement("span"); el.className = "stat-pill"; el.title = `${value} ${text}`;
@@ -472,16 +507,22 @@
     renderHomeSub();
   }
   function renderHomeSub() {
-    const d = todaysRun();
-    $("#home-sub").textContent = d && d.phase === "done" ? `Done for today · next run in ${untilMidnight()}` : `Daily run #${todayNumber()} · 5 rounds · 3 hearts`;
+    const done = SEG_IDS.filter((s) => { const d = todaysRun(s); return d && d.phase === "done"; }).length;
+    $("#home-sub").textContent = done === SEG_IDS.length ? `All done today · new runs in ${untilMidnight()}`
+      : `Daily #${todayNumber()} · ${done ? `${done} of ${SEG_IDS.length} done` : "pick a segment"}`;
   }
   function untilMidnight() {
     const n = new Date(), ms = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1) - n, p = (x) => String(Math.floor(x)).padStart(2, "0");
     return `${p(ms / 36e5)}:${p(ms / 6e4 % 60)}:${p(ms / 1e3 % 60)}`;
   }
   function goHome() { home = true; render(); window.scrollTo(0, 0); }
-  function playDaily() { home = false; start(todayNumber(), "daily"); }
-  function playEndless() { home = false; start(0, "unlimited"); }
+  function playDaily(seg) { home = false; start(todayNumber(), "daily", seg); }
+  function playEndless(seg) { closeDialog($("#dlg-endless")); home = false; start(0, "unlimited", seg); }
+  function showEndless() {
+    const box = $("#endless-segs"); box.innerHTML = "";
+    SEG_IDS.forEach((id) => box.appendChild(segCard(id, playEndless, false)));
+    openDialog($("#dlg-endless"));
+  }
 
   function renderHud() {
     const h = $("#hearts"); h.innerHTML = "";
@@ -511,7 +552,7 @@
   }
   // Daily & archive compare with your best daily score; endless has its own best.
   function bestFor() {
-    return endless() ? store.get(K.endlessBest, 0) : store.get(K.stats, emptyStats()).best;
+    return endless() ? store.get(K.endlessBest, 0) : store.get(K.bests, {})[run.seg] || 0;
   }
 
   function renderRound() {
@@ -650,17 +691,18 @@
     $("#share-preview").hidden = true; // the rows above already show the result; Share copies the text
     $("#share-preview").textContent = shareText(false);
     $("#btn-share").hidden = unlimited;
-    $("#btn-practice").textContent = unlimited ? "Play again" : "Endless mode";
+    const ns = run.mode === "daily" ? nextSeg() : null;
+    $("#btn-practice").textContent = unlimited ? "Play again" : ns ? `Next: ${segName(ns)}` : "Endless mode";
     $("#next-wrap").hidden = run.mode !== "daily";
   }
 
   // ---------- stats, history & share ----------
   function emptyStats() { return { played: 0, best: 0, total: 0, streak: 0, max: 0, last: 0 }; }
   function updateStats() {
+    // Every segment run counts as a run; the streak counts days with at least one finished run.
     const s = store.get(K.stats, emptyStats());
-    if (s.last === run.num) return;
     s.played++; s.best = Math.max(s.best, run.score); s.total += run.score;
-    s.streak = s.last === run.num - 1 ? s.streak + 1 : 1; s.max = Math.max(s.max, s.streak); s.last = run.num;
+    if (s.last !== run.num) { s.streak = s.last === run.num - 1 ? s.streak + 1 : 1; s.max = Math.max(s.max, s.streak); s.last = run.num; }
     store.set(K.stats, s);
   }
   function showStats() {
@@ -672,7 +714,7 @@
     $("#st-max").textContent = s.max;
     $("#st-pool").textContent = PUZZLES.length;
     const h = store.get(K.history, {}), today = h[todayNumber()];
-    $("#st-today").textContent = today ? fmt(today.score) : "-";
+    $("#st-today").textContent = today ? fmt(SEG_IDS.reduce((sum, s) => sum + (today[s] ? today[s].score : 0), 0)) : "-";
     $("#st-ebest").textContent = fmt(store.get(K.endlessBest, 0));
     $("#st-eround").textContent = store.get(K.endlessRounds, 0);
     // level
@@ -686,29 +728,35 @@
     $("#st-badge-count").textContent = `${BADGES.filter((b) => have[b.id]).length}/${BADGES.length}`;
     // recent runs
     const ul = $("#st-recent"); ul.innerHTML = "";
-    const nums = Object.keys(h).map(Number).sort((a, b) => b - a).slice(0, 10);
-    const top = Math.max(0, ...nums.map((n) => h[n].score));
-    nums.forEach((n) => {
+    const rows = [];
+    Object.keys(h).map(Number).sort((a, b) => b - a).forEach((n) => Object.keys(h[n]).forEach((s) => rows.push({ n, s, ...h[n][s] })));
+    const recent = rows.slice(0, 10), top = Math.max(0, ...recent.map((x) => x.score));
+    recent.forEach((x) => {
       const li = document.createElement("li"), l = document.createElement("span"), r = document.createElement("b");
-      l.append(`#${n} · ${dateOf(n)}`, squares(h[n].grid)); r.textContent = fmt(h[n].score);
-      if (h[n].score === top && top > 0) li.className = "is-best";
+      l.append(`#${x.n} · ${segName(x.s)}`, squares(x.grid)); r.textContent = fmt(x.score);
+      if (x.score === top && top > 0) li.className = "is-best";
       li.append(l, r); ul.appendChild(li);
     });
+    const nums = recent;
     if (!nums.length) { const li = document.createElement("li"); li.textContent = "No runs yet. Finish today's run to start your record."; ul.appendChild(li); }
     openDialog($("#dlg-stats"));
   }
   function showArchive() {
     const ul = $("#archive-list"), h = store.get(K.history, {}), t = todayNumber();
     ul.innerHTML = "";
+    // One row per past day, with a button for each segment (its score if already played).
     for (let n = t - 1; n >= Math.max(1, t - ARCHIVE_DAYS); n--) {
-      const li = document.createElement("li"), b = document.createElement("button");
-      b.type = "button"; b.className = "arch";
-      const l = document.createElement("span"); l.textContent = `#${n} · ${dateOf(n)}`;
-      const r = document.createElement("span"); r.className = h[n] ? "done-tag" : "play-tag";
-      if (h[n]) r.append(squares(h[n].grid), fmt(h[n].score)); else r.textContent = "Play";
-      b.append(l, r);
-      b.addEventListener("click", () => { $("#dlg-archive").close ? $("#dlg-archive").close() : $("#dlg-archive").removeAttribute("open"); home = false; start(n, "archive"); });
-      li.appendChild(b); ul.appendChild(li);
+      const li = document.createElement("li"); li.className = "arch-day";
+      const l = document.createElement("span"); l.className = "arch-date"; l.textContent = `#${n} · ${dateOf(n)}`;
+      const row = document.createElement("span"); row.className = "arch-segs";
+      SEG_IDS.forEach((s) => {
+        const b = document.createElement("button"), got = h[n] && h[n][s];
+        b.type = "button"; b.className = "arch-seg" + (got ? " done" : ""); b.title = segName(s);
+        b.append(iconEl(s), got ? fmt(got.score) : "Play");
+        b.addEventListener("click", () => { closeDialog($("#dlg-archive")); home = false; start(n, "archive", s); });
+        row.appendChild(b);
+      });
+      li.append(l, row); ul.appendChild(li);
     }
     $("#archive-empty").hidden = t > 1;
     openDialog($("#dlg-archive"));
@@ -721,7 +769,7 @@
   }
   function shareText(withLink = true) {
     const rules = run.results.filter((r) => r && r.ruleHit).length;
-    let t = `Odd One Out #${run.num}${run.mode === "archive" ? " (archive)" : ""}\n${gridText()}\n${fmt(run.score)} pts · ${run.hearts}/${HEARTS} hearts · ${rules}/${ROUNDS} rules\n${rankOf(run.score, RANKS).name}`;
+    let t = `Odd One Out #${run.num} · ${segName(run.seg)}${run.mode === "archive" ? " (archive)" : ""}\n${gridText()}\n${fmt(run.score)} pts · ${run.hearts}/${HEARTS} hearts · ${rules}/${ROUNDS} rules\n${rankOf(run.score, RANKS).name}`;
     if (withLink && /^https?:/.test(location.href)) t += `\n${location.href.split("#")[0]}`;
     return t;
   }
@@ -756,13 +804,12 @@
     if (run.phase === "done" && run.mode === "daily") {
       $("#countdown").textContent = untilMidnight();
       // A new day started while the results were open: go to the start screen for the new run.
-      if (run.num !== todayNumber()) { home = true; start(todayNumber(), "daily"); }
+      if (run.num !== todayNumber()) { home = true; start(todayNumber(), "daily", run.seg); }
     }
   }
 
   // ---------- wire up ----------
-  $("#home-play").addEventListener("click", playDaily);
-  $("#home-endless").addEventListener("click", playEndless);
+  $("#home-endless").addEventListener("click", showEndless);
   $("#home-archive").addEventListener("click", showArchive);
   $("#home-stats").addEventListener("click", showStats);
   $("#home-help").addEventListener("click", () => openDialog($("#dlg-help")));
@@ -774,7 +821,11 @@
   $("#btn-share").addEventListener("click", share);
   $("#btn-hint").addEventListener("click", useHint);
   $("#btn-reveal").addEventListener("click", reveal);
-  $("#btn-practice").addEventListener("click", () => { home = false; start(0, "unlimited"); });
+  $("#btn-practice").addEventListener("click", () => {
+    if (endless()) { home = false; start(0, "unlimited", run.seg); return; }
+    const ns = run.mode === "daily" ? nextSeg() : null;
+    if (ns) playDaily(ns); else showEndless();
+  });
   $("#btn-home").addEventListener("click", goHome);
   $("#btn-help").addEventListener("click", () => openDialog($("#dlg-help")));
   $("#btn-stats").addEventListener("click", showStats);
@@ -783,7 +834,7 @@
   document.addEventListener("keydown", (e) => {
     if (e.target.closest("input, textarea") || document.querySelector("dialog[open]") || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.target.closest("button, [role=button]") && (e.key === "Enter" || e.key === " ")) return; // native click handles it
-    if (home) { if (e.key === "Enter") playDaily(); return; }
+    if (home) { if (e.key === "Enter") playDaily(nextSeg() || SEG_IDS[0]); return; }
     if (e.key === "Enter") {
       if (run.phase === "resolved") next();
     } else if (run.phase === "play" && e.key.toLowerCase() === "h") {
@@ -798,13 +849,13 @@
   awardBadges(null); // streak and count badges earned before badges existed
 
   renderSoundBtn();
-  start(todayNumber(), "daily");
+  start(todayNumber(), "daily", nextSeg() || SEG_IDS[0]);
   tick(); setInterval(tick, 100);
   if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(() => {});
 
   // Test hook: only present when a test page sets window.__OOO_TEST__ before loading the game.
   if (window.__OOO_TEST__) Object.assign(window.__OOO_TEST__, {
-    run: () => run, puzzle: () => puzzle, odd: () => odd, game: GAME, glyphOk, todayNumber, levelOf, BADGES,
+    run: () => run, puzzle: () => puzzle, odd: () => odd, game: GAME, glyphOk, todayNumber, levelOf, BADGES, SEG_IDS,
     force(id) { const p = GAME.byId.get(id); run.rounds[run.round] = ENGINE.makeRound(p, 1); setupRound(); builtFor = ""; render(); }
   });
 })();
